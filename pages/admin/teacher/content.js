@@ -1147,7 +1147,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                                   <div className="media-info-col">
                                       <h4>{v.title}</h4>
 
-                              {v.bunny_video_id && (() => {
+                              {v.is_bunny && (() => {
                                   // الحالة تُقرأ مباشرة من حقل encoding_status في Supabase
                                   // (يُحدَّث تلقائياً بواسطة Bunny Webhook عند اكتمال التشفير)
                                   const STATUS_MAP = {
