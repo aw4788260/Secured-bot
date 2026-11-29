@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabaseClient';
 import { verifyTeacher } from '../../../lib/teacherAuth';
+import { stripServerOnlyFields, validatePdfFilePath } from '../../../lib/contentWriteGuard'; // 🔒 منع mass assignment
 import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم (يتحكم بها السوبر أدمن)
 import { sendToTopicOrThrow } from '../../../lib/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
 import { deleteVideoViewLogs } from '../../../lib/videoViewLogsHelper'; // ✅ حذف سجلات مشاهدة الفيديو عند حذف المحتوى
@@ -141,6 +142,14 @@ export default async (req, res) => {
       }
 
       let insertData = { ...data };
+      // 🔒 حقول يحددها السيرفر فقط (bunny_video_id / encoding_status / teacher_id / id) لا تُقبل من العميل.
+      //    فيديوهات Bunny تُحفظ حصراً عبر confirm-upload بعد التحقق من الملكية.
+      stripServerOnlyFields(type, insertData, { isCreate: true });
+      // 🔒 file_path لملف PDF: ملف موجود فعلاً (رفعه التطبيق عبر /upload) ولا يخص مدرساً آخر
+      if (type === 'pdfs' && insertData.file_path !== undefined) {
+          const pdfCheck = await validatePdfFilePath(auth.teacherId, insertData.file_path);
+          if (!pdfCheck.ok) return res.status(400).json({ error: pdfCheck.error });
+      }
       let isBunnyVideo = false; // 👈 يُحدَّد أدناه — يُستخدم لاحقاً لتأجيل الإشعار حتى اكتمال التشفير
 
       // 🚀 التحقق الإجباري من الفيديو والمدة
@@ -302,6 +311,25 @@ export default async (req, res) => {
 
        if (!isAuthorized) {
            return res.status(403).json({ error: 'لا تملك صلاحية تعديل هذا المحتوى.' });
+       }
+
+       // 🔒 حقول يحددها السيرفر فقط (bunny_video_id / encoding_status / teacher_id) لا تُقبل من العميل
+       stripServerOnlyFields(type, updates);
+
+       // 🔒 file_path لملف PDF: ملف موجود فعلاً ولا يخص مدرساً آخر
+       if (type === 'pdfs' && updates.file_path !== undefined) {
+           const pdfCheck = await validatePdfFilePath(auth.teacherId, updates.file_path);
+           if (!pdfCheck.ok) return res.status(400).json({ error: pdfCheck.error });
+       }
+
+       // 🔒 نقل العنصر لأب جديد (كورس/مادة/فصل): لازم الأب الجديد يخص نفس المدرس
+       const PARENT_KEYS = { subjects: 'course_id', chapters: 'subject_id', videos: 'chapter_id', pdfs: 'chapter_id' };
+       const parentKey = PARENT_KEYS[type];
+       if (parentKey && updates[parentKey] !== undefined && updates[parentKey] !== null) {
+           const newCourseId = await getParentCourseId(type, { [parentKey]: updates[parentKey] }, false);
+           if (!newCourseId || !(await checkCourseOwnership(newCourseId))) {
+               return res.status(403).json({ error: 'لا يمكنك نقل هذا العنصر إلى محتوى لا يخصك.' });
+           }
        }
 
        const { error } = await supabase.from(type).update(updates).eq('id', id);

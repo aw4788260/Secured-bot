@@ -3,6 +3,7 @@ import { verifyTeacher } from '../../../lib/teacherAuth';
 import { notifyStudentSubscriptionDecision, notifyStudentsManualActivation } from '../../../lib/notifyHelper';
 import { buildGrantTimestamps, isExemptFromExpiry } from '../../../lib/accessExpiryHelper';
 import { buildManualActivationNote } from '../../../lib/manualActivationNote'; // 📝 ملاحظة المدرس عند التفعيل
+import { findForeignGrantItems } from '../../../lib/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
 
 export default async (req, res) => {
   // 1. التحقق من صلاحية المعلم
@@ -167,11 +168,12 @@ export default async (req, res) => {
          const mySubjectIds = mySubjects?.map(s => s.id) || [];
 
          const items = reqData.requested_data || [];
-         const isMyRequest = (reqData.teacher_id === teacherId) || items.some(item => {
-             if (item.type === 'course') return myCourseIds.includes(item.id);
-             if (item.type === 'subject') return mySubjectIds.includes(item.id);
-             return false;
-         });
+         // 🔒 كان .some() يكفي ليملك المدرس الطلب كله ثم يمنح "كل" العناصر (حتى لمدرسين آخرين).
+         //    الآن: الطلب طلبي إذا كان مسجلاً باسمي، أو قديماً بلا teacher_id وكل عناصره تخصني.
+         const foreignItems = await findForeignGrantItems(teacherId, items);
+         const hasGrantable = items.some(i => i && (i.type === 'course' || i.type === 'subject'));
+         const isMyRequest = (reqData.teacher_id === teacherId) ||
+             ((reqData.teacher_id === null || reqData.teacher_id === undefined) && hasGrantable && foreignItems.length === 0);
 
          if (!isMyRequest) {
              return res.status(403).json({ error: '⛔ Access Denied: Not your content.' });
@@ -204,6 +206,12 @@ export default async (req, res) => {
          }
 
          if (decision === 'approve') {
+             // 🔒 لا نمنح إلا محتوى هذا المدرس (أو فريقه إن كان قائداً) — الطلب المختلط يُرفض فقط
+             if (foreignItems.length > 0) {
+                 console.warn(`🚨 [teacher/students] approve blocked: request=${requestId} teacher=${teacherId} foreignItems=${JSON.stringify(foreignItems.map(i => `${i.type}:${i.id}`))}`);
+                 return res.status(403).json({ error: 'هذا الطلب يحتوي على محتوى لا يخص حسابك، ولا يمكن قبوله. يمكنك رفضه.' });
+             }
+
              let targetUserId = reqData.user_id;
              if (!targetUserId) {
                  const { data: existingUser } = await supabase.from('users').select('id').eq('username', reqData.user_username).maybeSingle();

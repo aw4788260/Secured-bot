@@ -109,7 +109,7 @@ export default async function handler(req, res) {
   let signature;
   let expiresAt;
   try {
-    expiresAt = Math.floor(Date.now() / 1000) + expirationHours * 3600;
+    expiresAt = Math.floor(Date.now() / 1000) + Math.min(Math.max(Number(expirationHours) || 6, 1), 48) * 3600 /* 🔒 سقف 48 ساعة — القيمة تأتي من العميل */;
     const signatureString = `${libraryId}${apiKey}${expiresAt}${bunnyVideoId}`;
     signature = crypto.createHash('sha256').update(signatureString).digest('hex');
   } catch (err) {

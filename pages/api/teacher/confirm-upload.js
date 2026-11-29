@@ -1,6 +1,7 @@
 import { verifyTeacher } from '../../../lib/teacherAuth';
 import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../lib/supabaseClient';
+import { bunnyIdBelongsToOtherTeacher } from '../../../lib/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
 // ملاحظة: لم نعد نحتاج firebaseAdmin هنا — الإشعار يُرسل من webhooks/bunny-encoding.js بعد اكتمال التشفير
 
 // ===================================================================
@@ -164,6 +165,12 @@ export default async function handler(req, res) {
     if (!oldVideo) {
       return res.status(403).json({ error: 'غير مصرح لك بتعديل هذا الفيديو.' });
     }
+  }
+
+  // 2.c 🔒 لا يجوز ربط فيديو Bunny مسجَّل أصلاً لدى مدرس آخر (يمنع خطف/إعادة نشر/العبث بفيديوهات الغير)
+  if (await bunnyIdBelongsToOtherTeacher(bunnyVideoId, auth.teacherId)) {
+    console.warn(`🚨 [teacher/confirm-upload] blocked: bunny_id=${bunnyVideoId} already belongs to another teacher | teacher=${auth.teacherId}`);
+    return res.status(403).json({ error: 'هذا الفيديو غير مسموح بربطه بحسابك.' });
   }
 
   // 3. التحقق من وجود الفيديو فعلاً على Bunny (منع التزوير)
