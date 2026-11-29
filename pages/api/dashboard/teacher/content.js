@@ -83,6 +83,7 @@ export default async (req, res) => {
             .from('exams')
             .select(`
                 *,
+                subjects ( courses ( teacher_id ) ),
                 questions (
                     id, question_text, image_file_id, sort_order, question_type, max_score, model_answer, explanation,
                     options ( id, option_text, is_correct, sort_order )
@@ -92,6 +93,15 @@ export default async (req, res) => {
             .single();
 
           if (examError) throw examError;
+
+          // 🔒 منع قراءة امتحان مدرس آخر (السوبر أدمن يتخطى)
+          if (user.role !== 'super_admin') {
+              const ownerTeacherId = exam?.subjects?.courses?.teacher_id;
+              if (!ownerTeacherId || String(ownerTeacherId) !== String(auth.teacherId)) {
+                  return res.status(403).json({ error: 'غير مصرح لك بعرض هذا الامتحان.' });
+              }
+          }
+          delete exam.subjects;
 
           if (exam.questions) {
              exam.questions.sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
@@ -111,10 +121,11 @@ export default async (req, res) => {
             .from('subjects')
             .select(`
                 *,
+                courses ( teacher_id ),
                 chapters (
                     id, title, sort_order, folder_name,
-                    videos (id, title, bunny_video_id, youtube_video_id, duration, sort_order, encoding_status),
-                    pdfs (id, title, file_path)
+                    videos (id, title, bunny_video_id, sort_order, encoding_status),
+                    pdfs (id, title)
                 ),
                 exams (
                     id, title, duration_minutes, start_time, end_time, 
@@ -131,11 +142,21 @@ export default async (req, res) => {
 
           if (subError) throw subError;
 
+          // 🔒 منع قراءة مادة مدرس آخر (السوبر أدمن يتخطى)
+          if (user.role !== 'super_admin') {
+              const ownerTeacherId = subject?.courses?.teacher_id;
+              if (!ownerTeacherId || String(ownerTeacherId) !== String(auth.teacherId)) {
+                  return res.status(403).json({ error: 'غير مصرح لك بعرض هذه المادة.' });
+              }
+          }
+          delete subject.courses;
+
           if (subject.chapters) {
               subject.chapters.sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
               subject.chapters.forEach(ch => {
                   if (ch.videos) { 
-                      ch.videos.forEach(v => { v.url = v.youtube_video_id; }); 
+                      // 🔒 لا نرسل bunny_video_id للمتصفح — فقط علامة boolean تكفي لإظهار شارة الحالة
+                      ch.videos.forEach(v => { v.is_bunny = !!v.bunny_video_id; delete v.bunny_video_id; }); 
                       ch.videos.sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)); 
                   }
                   if (ch.pdfs) ch.pdfs.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
@@ -357,7 +378,9 @@ export default async (req, res) => {
            } catch (permError) {}
         }
 
-        if (type === 'videos' && newItem) newItem.url = newItem.youtube_video_id;
+        // 🔒 لا نرجع معرفات الفيديو/مسار الملف في رد الإنشاء (الواجهة لا تستخدم الرد أصلاً)
+        if (type === 'videos' && newItem) { delete newItem.bunny_video_id; delete newItem.youtube_video_id; }
+        if (type === 'pdfs' && newItem) { delete newItem.file_path; }
 
         return res.status(200).json({ success: true, item: newItem });
       }
