@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { verifyTeacher } from '../../../lib/teacherAuth';
 import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../lib/supabaseClient';
+import { recordUploadSession, releaseUploadSession } from '../../../lib/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
 
 // ===================================================================
 // 📱 [APP] إنشاء جلسة رفع مباشرة (TUS) من تطبيق المعلم إلى Bunny Stream
@@ -105,6 +106,18 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'فشل إنشاء الفيديو على السيرفر' });
   }
 
+  // 3.5 🔒 تسجيل الجلسة باسم هذا المعلم. confirm-upload/cancel-upload لا يقبلان GUID إلا إذا
+  //      أُنشئ هنا بواسطة نفس المعلم (يمنع خطف جلسة رفع غيره أو فيديو يتيم على Bunny).
+  const sessionRec = await recordUploadSession({ bunnyVideoId, teacherId: auth.teacherId, chapterId });
+  if (!sessionRec.ok) {
+    console.error(`❌ [teacher/create-upload-session] ledger insert failed: ${sessionRec.error?.message}`);
+    await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${bunnyVideoId}`, {
+      method: 'DELETE',
+      headers: { AccessKey: apiKey },
+    }).catch(() => {});
+    return res.status(500).json({ error: 'فشل تجهيز جلسة الرفع. حاول مرة أخرى.' });
+  }
+
   // 4. إنشاء توقيع (Signature) للرفع المباشر الموثق من Bunny
   let signature;
   let expiresAt;
@@ -114,6 +127,7 @@ export default async function handler(req, res) {
     signature = crypto.createHash('sha256').update(signatureString).digest('hex');
   } catch (err) {
     console.error('❌ [teacher/create-upload-session] Signature error:', err.message);
+    await releaseUploadSession(bunnyVideoId);
     await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${bunnyVideoId}`, {
       method: 'DELETE',
       headers: { AccessKey: apiKey },

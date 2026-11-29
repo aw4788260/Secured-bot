@@ -1,5 +1,6 @@
 import { verifyTeacher } from '../../../lib/teacherAuth';
 import { supabase } from '../../../lib/supabaseClient';
+import { checkUploadSessionOwner, releaseUploadSession } from '../../../lib/uploadSessionLedger'; // 🔒 لا يُلغى إلا ما أنشأته جلسة هذا المعلم
 
 // ===================================================================
 // 📱 [APP] إلغاء/تنظيف جلسة رفع فيديو لم تكتمل بعد على Bunny Stream
@@ -37,14 +38,30 @@ export default async function handler(req, res) {
 
   try {
     // تأكيد أن هذا الفيديو لم يُحفظ فعلاً في قاعدة البيانات (لمنع حذف فيديو منشور)
-    const { data: existing } = await supabase
+    // 🔒 كان maybeSingle() يفشل عند وجود أكثر من صف لنفس الـ GUID (فيديو منسوخ) فيُعامَل الفيديو
+    //    كأنه غير محفوظ ثم يُحذف من Bunny! الآن: limit(1) + أي خطأ = لا حذف (fail-closed).
+    const { data: existingRows, error: existingErr } = await supabase
       .from('videos')
       .select('id')
       .eq('bunny_video_id', bunnyVideoId)
-      .maybeSingle();
+      .limit(1);
 
-    if (existing) {
+    if (existingErr) {
+      console.error('❌ [teacher/cancel-upload] lookup failed — skipping delete:', existingErr.message);
+      return res.status(200).json({ success: true, cleaned: false });
+    }
+    if (existingRows && existingRows.length > 0) {
       return res.status(400).json({ error: 'لا يمكن إلغاء فيديو تم حفظه بالفعل.' });
+    }
+
+    // 🔒 لا يُحذف من Bunny إلا GUID أنشأته جلسة رفع هذا المعلم (create-upload-session)
+    const owner = await checkUploadSessionOwner(bunnyVideoId, auth.teacherId);
+    if (!owner.ok) {
+      if (owner.reason === 'ledger_error') {
+        return res.status(200).json({ success: true, cleaned: false }); // لا نستطيع التحقق ⇒ لا حذف
+      }
+      console.warn(`🚨 [teacher/cancel-upload] blocked: bunny_id=${bunnyVideoId} reason=${owner.reason} | teacher=${auth.teacherId}`);
+      return res.status(403).json({ error: 'غير مصرح لك بإلغاء هذه الجلسة.' });
     }
 
     const { libraryId, apiKey } = getLibraryConfig();
@@ -52,6 +69,7 @@ export default async function handler(req, res) {
       method: 'DELETE',
       headers: { AccessKey: apiKey, accept: 'application/json' },
     }).catch(() => {});
+    await releaseUploadSession(bunnyVideoId);
 
     return res.status(200).json({ success: true });
   } catch (err) {

@@ -2,6 +2,7 @@ import { verifyTeacher } from '../../../lib/teacherAuth';
 import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../lib/supabaseClient';
 import { bunnyIdBelongsToOtherTeacher } from '../../../lib/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
+import { checkUploadSessionOwner, releaseUploadSession } from '../../../lib/uploadSessionLedger'; // 🔒 الـ GUID من جلسة رفع هذا المعلم فقط
 // ملاحظة: لم نعد نحتاج firebaseAdmin هنا — الإشعار يُرسل من webhooks/bunny-encoding.js بعد اكتمال التشفير
 
 // ===================================================================
@@ -173,6 +174,18 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'هذا الفيديو غير مسموح بربطه بحسابك.' });
   }
 
+  // 2.d 🔒 لا يُقبل GUID إلا إذا أُنشئ بجلسة رفع هذا المعلم (create-upload-session).
+  //      كان يكفي أن يكون الفيديو موجوداً في مكتبة Bunny المشتركة ⇒ كان ممكناً تأكيد
+  //      جلسة رفع غيره (لم تُحفظ بعد) أو فيديو يتيم باسمك.
+  const sessionCheck = await checkUploadSessionOwner(bunnyVideoId, auth.teacherId);
+  if (!sessionCheck.ok) {
+    console.warn(`🚨 [teacher/confirm-upload] blocked: bunny_id=${bunnyVideoId} reason=${sessionCheck.reason} | teacher=${auth.teacherId}`);
+    if (sessionCheck.reason === 'ledger_error') {
+      return res.status(503).json({ error: 'تعذر التحقق من جلسة الرفع. حاول لاحقاً.' });
+    }
+    return res.status(403).json({ error: 'جلسة الرفع هذه غير معروفة لحسابك. ابدأ رفعاً جديداً.' });
+  }
+
   // 3. التحقق من وجود الفيديو فعلاً على Bunny (منع التزوير)
   const { libraryId, apiKey } = getLibraryConfig();
   const bunnyVideo = await verifyBunnyVideoExists(libraryId, apiKey, bunnyVideoId);
@@ -252,6 +265,10 @@ export default async function handler(req, res) {
     console.error('❌ [teacher/confirm-upload] DB Save Error:', dbError);
     return res.status(500).json({ error: 'فشل حفظ بيانات الفيديو في قاعدة البيانات' });
   }
+
+  // 🧹 انتهت مهمة تذكرة الجلسة: الملكية الآن مسجّلة بشكل دائم في صف الفيديو (videos).
+  //    (عند فشل الحفظ أعلاه نرجع قبل هذا السطر فيبقى السجل لتتمكن إعادة المحاولة)
+  await releaseUploadSession(bunnyVideoId);
 
   // ✅ بعد نجاح الاستبدال: احذف ملف الفيديو القديم من Bunny حتى لا يبقى يتيماً
   // (لا ننتظر النتيجة حتى لا نؤخر الرد على التطبيق)
