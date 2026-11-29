@@ -3,6 +3,7 @@ import path from 'path';
 import { supabase } from '../../../lib/supabaseClient';
 import { verifyDashboardSession } from '../../../lib/dashboardHelper';
 import { checkUserAccess } from '../../../lib/authHelper';
+import { verifyTeacher } from '../../../lib/teacherAuth'; // 📱 مدرس/مشرف عبر التطبيق (Bearer)
 import { checkFlashcardImageAccess } from '../../../lib/flashcardAccess'; // 🗂️ حماية صور الفلاش كاردس
 import { isSafeFilename, resolveStorageFile } from '../../../lib/safeStoragePath';
 
@@ -96,17 +97,45 @@ async function dashboardCanRead(user, type, filename, realPath) {
 // 📱 صلاحية قراءة الملف من التطبيق (توكن + بصمة جهاز تم التحقق منهما قبل الوصول هنا)
 // ───────────────────────────────────────────────────────────────────
 async function appCanRead(req, type, filename) {
-  // 🧾 الإيصال: صاحب الطلب فقط
+  // 🧾 الإيصال: (1) صاحب الطلب (2) مدرس/مشرف الطلب عبر التطبيق — تطبيق المدرس
+  //    (student_requests_screen) يعرض الإيصالات من هنا بتوكن Bearer.
   if (type === 'receipts') {
     const userId = req.headers['x-user-id'];
     if (!userId) return false;
-    const { data, error } = await supabase
+
+    const { data: rows, error } = await supabase
       .from('subscription_requests')
-      .select('id')
+      .select('id, user_id, teacher_id, requested_data')
       .eq('payment_file_path', filename)
-      .eq('user_id', userId)
-      .limit(1);
-    return !error && !!data?.length;
+      .limit(MAX_REFS);
+    if (error || !rows?.length) return false;
+
+    // 1) الطالب صاحب الطلب
+    if (rows.some((r) => sameId(r.user_id, userId))) return true;
+
+    // 2) مدرس أو مشرف (moderator) — نفس مصادقة teacher/students.js
+    const auth = await verifyTeacher(req);
+    if (auth.error) return false;
+    const tid = auth.teacherId;
+    if (rows.some((r) => sameId(r.teacher_id, tid))) return true;
+
+    // 3) طلبات قديمة بلا teacher_id: نفس fallback الموجود في mode=requests
+    //    (نطابق عبر عناصر الطلب: كورس/مادة يملكها هذا المدرس)
+    const legacy = rows.filter((r) => r.teacher_id === null || r.teacher_id === undefined);
+    if (!legacy.length) return false;
+
+    const { data: myCourses } = await supabase.from('courses').select('id').eq('teacher_id', tid);
+    const myCourseIds = (myCourses || []).map((c) => c.id);
+    if (!myCourseIds.length) return false;
+    const { data: mySubjects } = await supabase.from('subjects').select('id').in('course_id', myCourseIds);
+    const mySubjectIds = (mySubjects || []).map((s) => s.id);
+
+    return legacy.some((r) =>
+      (Array.isArray(r.requested_data) ? r.requested_data : []).some((item) =>
+        (item?.type === 'course' && myCourseIds.some((id) => sameId(id, item.id))) ||
+        (item?.type === 'subject' && mySubjectIds.some((id) => sameId(id, item.id)))
+      )
+    );
   }
 
   // 📄 PDF: نفس فحص الاشتراك الذي يستخدمه get-pdf
