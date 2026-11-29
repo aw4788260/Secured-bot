@@ -4,6 +4,7 @@ import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../lib/pushSe
 import formidable from 'formidable';
 import fs from 'fs';
 import path from 'path';
+import { normalizeCart } from '../../../lib/requestItemsGuard'; // 🔒 إعادة بناء السلة من الداتابيز
 
 export const config = {
   api: { bodyParser: false },
@@ -78,8 +79,17 @@ export default async (req, res) => {
       if (!selectedItemsStr) return res.status(400).json({ error: 'لا توجد عناصر مختارة' });
       if (!receiptFile) return res.status(400).json({ error: 'صورة الإيصال مطلوبة' });
 
-      const selectedItems = JSON.parse(selectedItemsStr);
-      if (selectedItems.length === 0) return res.status(400).json({ error: 'السلة فارغة' });
+      let selectedItemsRaw;
+      try { selectedItemsRaw = JSON.parse(selectedItemsStr); } catch (e) { selectedItemsRaw = null; }
+
+      // 🔒 لا نثق بسلة العميل (id/type/title/price): نعيد بناءها من قاعدة البيانات ونفرض
+      //    قاعدة التطبيق — كورس كامل واحد، أو مواد من كورس واحد، ولا خلط بين مدرسين.
+      const cart = await normalizeCart(selectedItemsRaw);
+      if (cart.error) {
+          try { fs.unlinkSync(receiptFile.filepath); } catch (e) {}
+          return res.status(400).json({ error: cart.error });
+      }
+      const selectedItems = cart.items;
 
       // =========================================================
       // 🛡️ 1. التحقق من عدم وجود طلبات مكررة قيد الانتظار (Pending)
