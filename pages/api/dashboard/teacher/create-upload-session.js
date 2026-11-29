@@ -221,7 +221,7 @@ export default async function handler(req, res) {
   let expiresAt;
   try {
     // تحديد وقت انتهاء الصلاحية
-    expiresAt = Math.floor(Date.now() / 1000) + expirationHours * 3600;
+    expiresAt = Math.floor(Date.now() / 1000) + Math.min(Math.max(Number(expirationHours) || 6, 1), 48) * 3600 /* 🔒 سقف 48 ساعة — القيمة تأتي من العميل */;
 
     // إنشاء التوقيع بالترتيب المطلوب: library_id + api_key + expiration_time + video_id
     const signatureString = `${libraryId}${apiKey}${expiresAt}${bunnyVideoId}`;

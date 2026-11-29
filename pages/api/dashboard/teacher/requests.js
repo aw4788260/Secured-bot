@@ -4,6 +4,7 @@ import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
 import { notifyStudentSubscriptionDecision } from '../../../../lib/notifyHelper';
 import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/accessExpiryHelper';
 import { attachCourseOwnerTeachers } from '../../../../lib/requestOwnerHelper';
+import { findForeignGrantItems } from '../../../../lib/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
 
 export default async (req, res) => {
   const { user, error } = await requireTeacherOrAdmin(req, res);
@@ -104,6 +105,14 @@ export default async (req, res) => {
       }
 
       if (action === 'approve') {
+         // 🔒 لا نمنح إلا محتوى هذا المدرس (أو فريقه إن كان قائداً). الطلب المختلط يُرفض
+         //    (يمكن رفضه فقط) — كان يُمنح كل ما في الطلب حتى لو كان لمدرس آخر.
+         const foreignItems = await findForeignGrantItems(teacherId, request.requested_data);
+         if (foreignItems.length > 0) {
+             console.warn(`🚨 [requests] approve blocked: request=${request.id} teacher=${teacherId} foreignItems=${JSON.stringify(foreignItems.map(i => `${i.type}:${i.id}`))}`);
+             return res.status(403).json({ error: 'هذا الطلب يحتوي على محتوى لا يخص حسابك، ولا يمكن قبوله. يمكنك رفضه.' });
+         }
+
          let targetUserId = request.user_id;
 
          // منطق إنشاء المستخدم إذا لم يكن موجوداً

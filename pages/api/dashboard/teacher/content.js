@@ -1,4 +1,5 @@
 import { supabase } from '../../../../lib/supabaseClient';
+import { stripServerOnlyFields, validatePdfFilePath } from '../../../../lib/contentWriteGuard'; // 🔒 منع mass assignment
 import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
 import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم (يتحكم بها السوبر أدمن)
 import { sendToTopicOrThrow } from '../../../../lib/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
@@ -291,6 +292,15 @@ export default async (req, res) => {
         }
 
         let insertData = { ...data };
+
+        // 🔒 حقول يحددها السيرفر فقط (bunny_video_id / encoding_status / teacher_id / id) لا تُقبل من العميل.
+        //    فيديوهات Bunny تُحفظ حصراً عبر confirm-upload بعد التحقق من الملكية.
+        stripServerOnlyFields(type, insertData, { isCreate: true });
+        // 🔒 file_path لملف PDF: ملف موجود فعلاً ولا يخص مدرساً آخر
+        if (type === 'pdfs' && insertData.file_path !== undefined) {
+          const pdfCheck = await validatePdfFilePath(auth.teacherId, insertData.file_path, { skipOwnership: user.role === 'super_admin' });
+          if (!pdfCheck.ok) return res.status(400).json({ error: pdfCheck.error });
+        }
         
         // استخراج حالة خيار الإشعار كـ Boolean وحذفه من الإدخال الأصلي
         const shouldNotify = insertData.notifyStudents === true || insertData.notifyStudents === 'true';
@@ -420,6 +430,31 @@ export default async (req, res) => {
          }
 
          if (!isAuthorized) return res.status(403).json({ error: 'لا تملك صلاحية تعديل هذا المحتوى.' });
+
+         // 🔒 حقول يحددها السيرفر فقط (bunny_video_id / encoding_status / teacher_id) لا تُقبل من العميل
+         stripServerOnlyFields(type, updates);
+
+         // 🔒 file_path لملف PDF: ملف موجود فعلاً ولا يخص مدرساً آخر
+         if (type === 'pdfs' && updates.file_path !== undefined) {
+             const pdfCheck = await validatePdfFilePath(auth.teacherId, updates.file_path, { skipOwnership: user.role === 'super_admin' });
+             if (!pdfCheck.ok) return res.status(400).json({ error: pdfCheck.error });
+         }
+
+         // 🔒 نقل العنصر لأب جديد (كورس/مادة/فصل/امتحان): لازم الأب الجديد يخص نفس المدرس
+         const PARENT_KEYS = { subjects: 'course_id', chapters: 'subject_id', videos: 'chapter_id', pdfs: 'chapter_id', exams: 'subject_id' };
+         const parentKey = PARENT_KEYS[type];
+         if (parentKey && updates[parentKey] !== undefined && updates[parentKey] !== null) {
+             let newCourseId;
+             if (type === 'exams') {
+                 const { data: newSubject } = await supabase.from('subjects').select('course_id').eq('id', updates.subject_id).maybeSingle();
+                 newCourseId = newSubject?.course_id;
+             } else {
+                 newCourseId = await getParentCourseId(type, { [parentKey]: updates[parentKey] }, false);
+             }
+             if (!newCourseId || !(await checkCourseOwnership(newCourseId))) {
+                 return res.status(403).json({ error: 'لا يمكنك نقل هذا العنصر إلى محتوى لا يخصك.' });
+             }
+         }
 
          const { error } = await supabase.from(type).update(updates).eq('id', id);
          if (error) throw error;

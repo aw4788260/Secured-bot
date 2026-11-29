@@ -1,6 +1,7 @@
 import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
 import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../../lib/supabaseClient';
+import { bunnyIdBelongsToOtherTeacher } from '../../../../lib/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
 import { createUploadLogger } from '../../../../lib/uploadLogger';
 
 // ===================================================================
@@ -181,6 +182,12 @@ export default async function handler(req, res) {
     }
   } else {
     log.step('ownership-check', 'Skipped — user is super_admin', { userId: user.id });
+  }
+
+  // 2.c 🔒 لا يجوز ربط فيديو Bunny مسجَّل أصلاً لدى مدرس آخر (يمنع خطف/إعادة نشر/العبث بفيديوهات الغير)
+  if (user.role !== 'super_admin' && await bunnyIdBelongsToOtherTeacher(bunnyVideoId, user.teacherId)) {
+    log.error('guid-ownership', 'bunny_video_id already belongs to another teacher — rejecting', { bunnyVideoId, teacherId: user.teacherId });
+    return res.status(403).json({ error: 'هذا الفيديو غير مسموح بربطه بحسابك.' });
   }
 
   // 3. التحقق من وجود الفيديو فعلاً على Bunny (منع التزوير)
