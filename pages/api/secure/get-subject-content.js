@@ -132,7 +132,8 @@ export default async (req, res) => {
               hasId: !!v.youtube_video_id,
               ...(isOwner ? {
                 encoding_status: v.encoding_status,
-                bunny_video_id: v.bunny_video_id,
+                // 🔒 التطبيق يستخدمه كعلامة (!= null) فقط ⇒ لا حاجة لإرسال الـ GUID الحقيقي
+                bunny_video_id: v.bunny_video_id ? 'bunny' : null,
               } : {}),
             })),
           pdfs: (ch.pdfs || []).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
