@@ -2,6 +2,7 @@ import axios from 'axios';
 import { supabase } from '../../../lib/supabaseClient';
 import { checkUserAccess } from '../../../lib/authHelper';
 import { checkFlashcardImageAccess } from '../../../lib/flashcardAccess'; // 🗂️ صور الفلاش كاردس
+import { isSafeFilename, resolveStorageFile } from '../../../lib/safeStoragePath'; // 🔒 منع Path Traversal
 import fs from 'fs';
 import path from 'path';
 
@@ -19,6 +20,8 @@ export default async (req, res) => {
   const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 
   if (!file_id) return res.status(400).json({ error: 'Missing file_id' });
+  // 🔒 file_id اسم ملف مسطّح فقط (معرفات تيليجرام لا تحتوي / أو ..)
+  if (!isSafeFilename(file_id)) return res.status(400).json({ error: 'Invalid file_id' });
 
   try {
     // 1. البحث عن علاقة الصورة بالامتحان
@@ -60,9 +63,9 @@ export default async (req, res) => {
     res.setHeader('Cloudflare-CDN-Cache-Control', cacheHeader);
 
     // 3. محاولة جلب الصورة من السيرفر المحلي (الأسرع والأوفر)
-    const localFilePath = path.join(process.cwd(), 'storage', 'exam_images', file_id);
+    const localFilePath = resolveStorageFile('exam_images', file_id); // 🔒 مسار حقيقي داخل المجلد أو null
     
-    if (fs.existsSync(localFilePath)) {
+    if (localFilePath) {
         const stat = fs.statSync(localFilePath);
         res.setHeader('Content-Type', 'image/jpeg'); 
         res.setHeader('Content-Length', stat.size);
