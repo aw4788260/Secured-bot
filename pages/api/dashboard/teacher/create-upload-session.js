@@ -3,6 +3,7 @@ import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
 import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../../lib/supabaseClient';
 import { createUploadLogger } from '../../../../lib/uploadLogger';
+import { recordUploadSession, releaseUploadSession } from '../../../../lib/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
 
 // ===================================================================
 // 🔑 إنشاء جلسة رفع مباشرة (TUS) من جهاز المعلم إلى Bunny Stream
@@ -160,6 +161,21 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'فشل إنشاء الفيديو على السيرفر' });
   }
 
+  // 3.4 🔒 تسجيل الجلسة باسم هذا المعلم (السوبر أدمن بلا teacherId فيُتخطى).
+  //      confirm-upload لا يقبل GUID إلا إذا أُنشئ هنا بواسطة نفس المعلم.
+  if (user.teacherId) {
+    const sessionRec = await recordUploadSession({ bunnyVideoId, teacherId: user.teacherId, chapterId });
+    if (!sessionRec.ok) {
+      log.error('ledger', 'Upload session ledger insert failed', { message: sessionRec.error?.message, code: sessionRec.error?.code });
+      await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${bunnyVideoId}`, {
+        method: 'DELETE',
+        headers: { AccessKey: apiKey },
+      }).catch(() => {});
+      log.outgoing(500, { error: 'فشل تجهيز جلسة الرفع' });
+      return res.status(500).json({ error: 'فشل تجهيز جلسة الرفع. حاول مرة أخرى.' });
+    }
+  }
+
   // 3.5 ✅ حفظ صف مبدئي في قاعدة البيانات فوراً — بحالة 'uploading'
   //   لماذا؟ الفيديوهات الطويلة قد تستغرق دقائق/ساعات على اتصال بطيء لإتمام
   //   رفعها TUS بالكامل. Bunny قد يبدأ بإرسال Webhook (Processing) قبل أن
@@ -206,6 +222,7 @@ export default async function handler(req, res) {
   } catch (err) {
     log.error('placeholder-insert', 'Placeholder insert error', { message: err.message, code: err.code, details: err.details });
     // تنظيف الفيديو الفارغ من Bunny — بدون صف DB لا فائدة من إبقائه
+    await releaseUploadSession(bunnyVideoId);
     log.step('cleanup', `Cleaning up orphaned Bunny video ${bunnyVideoId} after DB insert failure`);
     await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${bunnyVideoId}`, {
       method: 'DELETE',
@@ -232,6 +249,7 @@ export default async function handler(req, res) {
   } catch (err) {
     log.error('signature', 'Signature generation error', { message: err.message, stack: err.stack });
     // تنظيف الفيديو الفاشل من Bunny والصف المبدئي في DB لتجنب بقاء بيانات يتيمة
+    await releaseUploadSession(bunnyVideoId);
     log.step('cleanup', `Cleaning up Bunny video ${bunnyVideoId} and DB placeholder ${placeholderVideoId} after signature failure`);
     await fetch(`https://video.bunnycdn.com/library/${libraryId}/videos/${bunnyVideoId}`, {
       method: 'DELETE',

@@ -2,6 +2,7 @@ import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
 import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
 import { supabase } from '../../../../lib/supabaseClient';
 import { bunnyIdBelongsToOtherTeacher } from '../../../../lib/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
+import { checkUploadSessionOwner, releaseUploadSession } from '../../../../lib/uploadSessionLedger'; // 🔒 الـ GUID من جلسة رفع هذا المعلم فقط
 import { createUploadLogger } from '../../../../lib/uploadLogger';
 
 // ===================================================================
@@ -190,6 +191,18 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'هذا الفيديو غير مسموح بربطه بحسابك.' });
   }
 
+  // 2.d 🔒 لا يُقبل GUID إلا إذا أُنشئ بجلسة رفع هذا المعلم (create-upload-session) — السوبر أدمن يتخطى.
+  if (user.role !== 'super_admin') {
+    const sessionCheck = await checkUploadSessionOwner(bunnyVideoId, user.teacherId);
+    if (!sessionCheck.ok) {
+      log.error('session-ownership', 'Upload session not owned by this teacher — rejecting', { bunnyVideoId, teacherId: user.teacherId, reason: sessionCheck.reason });
+      if (sessionCheck.reason === 'ledger_error') {
+        return res.status(503).json({ error: 'تعذر التحقق من جلسة الرفع. حاول لاحقاً.' });
+      }
+      return res.status(403).json({ error: 'جلسة الرفع هذه غير معروفة لحسابك. ابدأ رفعاً جديداً.' });
+    }
+  }
+
   // 3. التحقق من وجود الفيديو فعلاً على Bunny (منع التزوير)
   const { libraryId, apiKey } = getLibraryConfig();
   const bunnyVideo = await verifyBunnyVideoExists(libraryId, apiKey, bunnyVideoId, log);
@@ -340,6 +353,9 @@ export default async function handler(req, res) {
     finalRow = insertedVideo;
     log.success('fallback-insert', 'Fallback row inserted successfully', { dbVideoId: finalRow.id });
   }
+
+  // 🧹 انتهت مهمة تذكرة الجلسة: الملكية الآن مسجّلة بشكل دائم في صف الفيديو (videos)
+  await releaseUploadSession(bunnyVideoId);
 
   const totalMs = Date.now() - requestStartedAt;
   log.success('done', `Video confirmed in ${totalMs}ms`, {
