@@ -2,6 +2,7 @@ import { supabase } from '../../../lib/supabaseClient';
 import { checkUserAccess } from '../../../lib/authHelper';
 import fs from 'fs';
 import path from 'path';
+import { resolveStorageFile } from '../../../lib/safeStoragePath'; // 🔒 منع Path Traversal
 
 // إلغاء حدود حجم الاستجابة للسماح بالملفات الكبيرة
 export const config = {
@@ -44,9 +45,9 @@ export default async (req, res) => {
     }
 
     // 3. تحديد المسار الفعلي على السيرفر
-    const filePath = path.join(process.cwd(), 'storage', 'pdfs', pdfDoc.file_path);
+    const filePath = resolveStorageFile('pdfs', pdfDoc.file_path); // 🔒 file_path قد يكون معدَّلاً من مدرس
 
-    if (!fs.existsSync(filePath)) {
+    if (!filePath) {
       console.error(`${apiName} ❌ File missing on disk: ${filePath}`);
       return res.status(404).json({ message: "File content missing on server" });
     }
