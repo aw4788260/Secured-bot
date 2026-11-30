@@ -57,10 +57,10 @@
 // المؤجَّل لكل صف بكل تفاصيله (claim، نجاح/فشل الإرسال، سبب التجاهل إن وُجد).
 // ===================================================================
 
-import { supabase } from '../../../lib/supabaseClient';
-import { sendToTopicOrThrow } from '../../../lib/pushService'; // ✅ لإرسال إشعار الطلاب بمجرد اكتمال التشفير فعلياً (FCM + HMS)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { sendToTopicOrThrow } from '../../../lib/push/pushService'; // ✅ لإرسال إشعار الطلاب بمجرد اكتمال التشفير فعلياً (FCM + HMS)
 import crypto from 'crypto';
-import { createUploadLogger } from '../../../lib/uploadLogger';
+import { createUploadLogger } from '../../../lib/media/uploadLogger';
 
 // ✅ تعطيل bodyParser حتى نقرأ الجسم الخام للتحقق من التوقيع
 export const config = {
