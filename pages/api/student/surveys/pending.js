@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../../lib/authHelper';
-import { checkSurveyEligibility } from '../../../../lib/surveyEligibility';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../../lib/auth/authHelper';
+import { checkSurveyEligibility } from '../../../../lib/access/surveyEligibility';
 
 // ==========================================================
 // 🟢 GET /api/student/surveys/pending
