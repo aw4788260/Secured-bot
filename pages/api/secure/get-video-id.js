@@ -1,11 +1,11 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import axios from 'axios';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { getSetting } from '../../../lib/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { getSetting } from '../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
 import crypto from 'crypto'; // ✅ استيراد مكتبة التشفير
 
 // ✅ 1. استيراد مكتبات Firebase
-import { db } from '../../../lib/firebaseAdmin';
+import { db } from '../../../lib/core/firebaseAdmin';
 import admin from 'firebase-admin';
 
 // تم تغيير اسم المتغير الاحتياطي لتجنب التعارض

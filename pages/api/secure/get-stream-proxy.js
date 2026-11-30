@@ -1,10 +1,10 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import axios from 'axios';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { getSetting } from '../../../lib/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { getSetting } from '../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
 
 // ✅ 1. استيراد مكتبات Firebase
-import { db } from '../../../lib/firebaseAdmin';
+import { db } from '../../../lib/core/firebaseAdmin';
 import admin from 'firebase-admin';
 
 export default async (req, res) => {

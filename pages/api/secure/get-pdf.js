@@ -1,8 +1,8 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
 import fs from 'fs';
 import path from 'path';
-import { resolveStorageFile } from '../../../lib/safeStoragePath'; // 🔒 منع Path Traversal
+import { resolveStorageFile } from '../../../lib/media/safeStoragePath'; // 🔒 منع Path Traversal
 
 // إلغاء حدود حجم الاستجابة للسماح بالملفات الكبيرة
 export const config = {

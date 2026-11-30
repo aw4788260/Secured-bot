@@ -1,8 +1,8 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { parsePlayerSettings, defaultPlayerSettings } from '../../../lib/playerSettingsHelper';
-import { checkSubjectAccess } from '../../../lib/accessCache'; // 🗄️ فحص الصلاحية المشترك (⏳ يراعي انتهاء الصلاحية — Feature B)
-import { getSetting } from '../../../lib/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { parsePlayerSettings, defaultPlayerSettings } from '../../../lib/content/playerSettingsHelper';
+import { checkSubjectAccess } from '../../../lib/access/accessCache'; // 🗄️ فحص الصلاحية المشترك (⏳ يراعي انتهاء الصلاحية — Feature B)
+import { getSetting } from '../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات (التحكم: cacheConfig.js)
 
 export default async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ message: 'Method Not Allowed' });
