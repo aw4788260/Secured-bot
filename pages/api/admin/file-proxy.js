@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyDashboardSession } from '../../../lib/dashboardHelper';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { verifyTeacher } from '../../../lib/teacherAuth'; // 📱 مدرس/مشرف عبر التطبيق (Bearer)
-import { checkFlashcardImageAccess } from '../../../lib/flashcardAccess'; // 🗂️ حماية صور الفلاش كاردس
-import { isSafeFilename, resolveStorageFile } from '../../../lib/safeStoragePath';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyDashboardSession } from '../../../lib/auth/dashboardHelper';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth'; // 📱 مدرس/مشرف عبر التطبيق (Bearer)
+import { checkFlashcardImageAccess } from '../../../lib/access/flashcardAccess'; // 🗂️ حماية صور الفلاش كاردس
+import { isSafeFilename, resolveStorageFile } from '../../../lib/media/safeStoragePath';
 
 // ===================================================================
 // 🔒 file-proxy — تقديم ملفات storage/{receipts,pdfs,exam_images}
