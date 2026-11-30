@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Head from 'next/head';
 import SuperLayout from '../../../components/SuperLayout';
-import { APP_THEME_KEYS, DEFAULT_APP_THEME, normalizeHex } from '../../../lib/appThemeHelper';
+import { APP_THEME_KEYS, DEFAULT_APP_THEME, normalizeHex } from '../../../lib/content/appThemeHelper';
 
 // ⚠️ كل الـ classes هنا بادئة بـ ac- عمداً: في styles/globals.css قواعد عامة (مثل .container)
 // كانت بتكسر التخطيط. ولا نستخدم أي عنصر افتراضي من المتصفح (confirm / range / أزرار غير منسّقة).

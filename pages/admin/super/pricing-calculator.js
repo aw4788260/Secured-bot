@@ -4,7 +4,7 @@ import {
   PRICING_CONFIG,
   DEFAULT_INPUTS,
   calculatePricing,
-} from '../../../lib/pricingCalculator';
+} from '../../../lib/teachers/pricingCalculator';
 
 // ─── Formatting helpers (UI only) ───────────────────────────────────────
 const nf = (n, d = 2) =>
