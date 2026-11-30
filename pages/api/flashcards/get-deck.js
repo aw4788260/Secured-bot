@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { isCourseOwnerUser } from '../../../lib/flashcardAccess';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { isCourseOwnerUser } from '../../../lib/access/flashcardAccess';
 
 // ============================================================
 // 🗂️ [Student] جلب بطاقات مجموعة فلاش كاردس
