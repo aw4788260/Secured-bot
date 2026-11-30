@@ -1,8 +1,8 @@
 import axios from 'axios';
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { checkFlashcardImageAccess } from '../../../lib/flashcardAccess'; // 🗂️ صور الفلاش كاردس
-import { isSafeFilename, resolveStorageFile } from '../../../lib/safeStoragePath'; // 🔒 منع Path Traversal
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { checkFlashcardImageAccess } from '../../../lib/access/flashcardAccess'; // 🗂️ صور الفلاش كاردس
+import { isSafeFilename, resolveStorageFile } from '../../../lib/media/safeStoragePath'; // 🔒 منع Path Traversal
 import fs from 'fs';
 import path from 'path';
 

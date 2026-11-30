@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper'; // 1. استيراد الحارس
-import { notifyTeacherExamSubmission } from '../../../lib/notifyHelper'; // 🔔 إشعار المعلم عند تسليم الامتحان
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // 1. استيراد الحارس
+import { notifyTeacherExamSubmission } from '../../../lib/push/notifyHelper'; // 🔔 إشعار المعلم عند تسليم الامتحان
 
 export default async (req, res) => {
   const apiName = '[API: submit-attempt]';
