@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper'; // سنستخدم هذا فقط للتحقق من صحة التوكن والجهاز
-import { invalidateUserCaches } from '../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // سنستخدم هذا فقط للتحقق من صحة التوكن والجهاز
+import { invalidateUserCaches } from '../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 // 🔒 حد معدّل لبحث الطلاب (في الذاكرة، لكل حساب): حتى مع المطابقة التامة،
 // نمنع التخمين الآلي (تجربة آلاف اليوزرات/الأرقام) لتجميع بيانات الطلاب.

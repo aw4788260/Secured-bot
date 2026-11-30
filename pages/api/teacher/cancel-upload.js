@@ -1,6 +1,6 @@
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUploadSessionOwner, releaseUploadSession } from '../../../lib/uploadSessionLedger'; // 🔒 لا يُلغى إلا ما أنشأته جلسة هذا المعلم
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUploadSessionOwner, releaseUploadSession } from '../../../lib/media/uploadSessionLedger'; // 🔒 لا يُلغى إلا ما أنشأته جلسة هذا المعلم
 
 // ===================================================================
 // 📱 [APP] إلغاء/تنظيف جلسة رفع فيديو لم تكتمل بعد على Bunny Stream

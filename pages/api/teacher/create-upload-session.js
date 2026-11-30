@@ -1,8 +1,8 @@
 import crypto from 'crypto';
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
-import { supabase } from '../../../lib/supabaseClient';
-import { recordUploadSession, releaseUploadSession } from '../../../lib/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { checkTeacherPermission } from '../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
+import { supabase } from '../../../lib/core/supabaseClient';
+import { recordUploadSession, releaseUploadSession } from '../../../lib/media/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
 
 // ===================================================================
 // 📱 [APP] إنشاء جلسة رفع مباشرة (TUS) من تطبيق المعلم إلى Bunny Stream

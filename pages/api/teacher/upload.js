@@ -1,12 +1,12 @@
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
-import { supabase } from '../../../lib/supabaseClient'; // ✅ استيراد قاعدة البيانات
-import { sendToTopicOrThrow } from '../../../lib/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { checkTeacherPermission } from '../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
+import { supabase } from '../../../lib/core/supabaseClient'; // ✅ استيراد قاعدة البيانات
+import { sendToTopicOrThrow } from '../../../lib/push/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto'; // ✅ استدعاء مكتبة التشفير لحساب بصمة الملف
-import { postProcessUploadedPdf } from '../../../lib/ilovepdf'; // 🧾 iLoveAPI: ضغط الـ PDF
+import { postProcessUploadedPdf } from '../../../lib/media/ilovepdf'; // 🧾 iLoveAPI: ضغط الـ PDF
 
 // إعدادات الكونفج الخاصة بـ Next.js
 export const config = {

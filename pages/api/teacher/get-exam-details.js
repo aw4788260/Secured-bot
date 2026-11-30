@@ -1,5 +1,5 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyTeacher } from '../../../lib/teacherAuth';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
 
 export default async (req, res) => {
   // 1. التحقق من صلاحية المعلم

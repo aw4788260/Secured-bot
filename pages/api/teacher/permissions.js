@@ -1,5 +1,5 @@
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { getTeacherPermissions } from '../../../lib/teacherPermissions';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { getTeacherPermissions } from '../../../lib/teachers/teacherPermissions';
 
 // ===================================================================
 // 📱 [APP] جلب صلاحيات المعلم الحالي (رفع PDF / فيديو / امتحانات)

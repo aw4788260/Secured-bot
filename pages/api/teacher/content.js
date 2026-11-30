@@ -1,9 +1,9 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { stripServerOnlyFields, validatePdfFilePath } from '../../../lib/contentWriteGuard'; // 🔒 منع mass assignment
-import { checkTeacherPermission } from '../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم (يتحكم بها السوبر أدمن)
-import { sendToTopicOrThrow } from '../../../lib/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
-import { deleteVideoViewLogs } from '../../../lib/videoViewLogsHelper'; // ✅ حذف سجلات مشاهدة الفيديو عند حذف المحتوى
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { stripServerOnlyFields, validatePdfFilePath } from '../../../lib/media/contentWriteGuard'; // 🔒 منع mass assignment
+import { checkTeacherPermission } from '../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم (يتحكم بها السوبر أدمن)
+import { sendToTopicOrThrow } from '../../../lib/push/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
+import { deleteVideoViewLogs } from '../../../lib/content/videoViewLogsHelper'; // ✅ حذف سجلات مشاهدة الفيديو عند حذف المحتوى
 // ✅ منطق حذف الكورس بالكامل (والدوال المساعدة لتنظيف Bunny) بات مشتركاً في lib/courseDeletionHelper.js
 // بدلاً من تكراره هنا — يستخدمه أيضاً pages/api/dashboard/teacher/content.js وcron المستقبلي للحذف المجدول.
 import {
@@ -11,7 +11,7 @@ import {
   getVideoRowsUnder,
   getBunnyIdsSafeToDelete,
   deleteVideoFromBunny,
-} from '../../../lib/courseDeletionHelper';
+} from '../../../lib/content/courseDeletionHelper';
 
 // ============================================================
 // 🛠️ دوال مساعدة لمعالجة فيديوهات يوتيوب

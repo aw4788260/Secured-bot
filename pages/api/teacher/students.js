@@ -1,9 +1,9 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { notifyStudentSubscriptionDecision, notifyStudentsManualActivation } from '../../../lib/notifyHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../lib/accessExpiryHelper';
-import { buildManualActivationNote } from '../../../lib/manualActivationNote'; // 📝 ملاحظة المدرس عند التفعيل
-import { findForeignGrantItems } from '../../../lib/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { notifyStudentSubscriptionDecision, notifyStudentsManualActivation } from '../../../lib/push/notifyHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../lib/access/accessExpiryHelper';
+import { buildManualActivationNote } from '../../../lib/requests/manualActivationNote'; // 📝 ملاحظة المدرس عند التفعيل
+import { findForeignGrantItems } from '../../../lib/requests/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
 
 export default async (req, res) => {
   // 1. التحقق من صلاحية المعلم

@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { buildActiveAccessFilter } from '../../../lib/accessExpiryHelper';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { buildActiveAccessFilter } from '../../../lib/access/accessExpiryHelper';
 
 export default async (req, res) => {
   const auth = await verifyTeacher(req);

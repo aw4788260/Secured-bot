@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyTeacher } from '../../../lib/teacherAuth';
-import { BASE_URL } from '../../../lib/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
+import { BASE_URL } from '../../../lib/core/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
 
 export default async (req, res) => {
   // 1. التحقق من صحة المدرس (Authentication)
