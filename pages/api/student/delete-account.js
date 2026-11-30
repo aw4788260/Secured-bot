@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { invalidateUserCaches } from '../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { invalidateUserCaches } from '../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 export default async (req, res) => {
   // 1. التحقق من نوع الطلب (DELETE)

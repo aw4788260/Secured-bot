@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import bcrypt from 'bcryptjs';
-import { checkUserAccess } from '../../../lib/authHelper'; // 1. استيراد الحارس
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // 1. استيراد الحارس
 
 export default async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Method Not Allowed' });

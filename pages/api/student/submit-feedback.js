@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../lib/pushService'; // ✅ لإرسال إشعار للمدرس عند وجود تقييم جديد
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../lib/push/pushService'; // ✅ لإرسال إشعار للمدرس عند وجود تقييم جديد
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Method not allowed' });

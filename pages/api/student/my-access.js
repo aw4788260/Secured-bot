@@ -1,6 +1,6 @@
-import { getAccessRows } from '../../../lib/accessCache'; // 🗄️ صفوف اشتراك الطالب (كاش قصير؛ التحكم: cacheConfig.js)
-import { checkUserAccess } from '../../../lib/authHelper'; // 1. استيراد الحارس
-import { isAccessRowActive } from '../../../lib/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
+import { getAccessRows } from '../../../lib/access/accessCache'; // 🗄️ صفوف اشتراك الطالب (كاش قصير؛ التحكم: cacheConfig.js)
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // 1. استيراد الحارس
+import { isAccessRowActive } from '../../../lib/access/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
 
 export default async (req, res) => {
   // 2. التحقق الأمني الشامل

@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../lib/accessExpiryHelper';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../lib/access/accessExpiryHelper';
 
 // 🔒 كلمة السر الخاصة بالتفعيل المجاني
 // ⚠️ ملاحظة: يجب أن تكون هذه الكلمة مطابقة تماماً لما سترسله من تطبيق Flutter

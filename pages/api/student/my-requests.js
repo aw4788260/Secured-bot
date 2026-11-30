@@ -1,5 +1,5 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper'; // 1. استيراد الحارس
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // 1. استيراد الحارس
 
 export default async (req, res) => {
   // 2. التحقق الأمني الشامل
