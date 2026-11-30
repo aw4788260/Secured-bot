@@ -1,11 +1,11 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { BASE_URL } from '../../../lib/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
-import admin from '../../../lib/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
-import { verifyClientAttestation } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
-import { invalidateUserCaches } from '../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
-import { sanitizeDeviceInfo } from '../../../lib/deviceInfo'; // 📱 تفاصيل جهاز المستخدم
+import { BASE_URL } from '../../../lib/core/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
+import admin from '../../../lib/core/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
+import { verifyClientAttestation } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { invalidateUserCaches } from '../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { sanitizeDeviceInfo } from '../../../lib/auth/deviceInfo'; // 📱 تفاصيل جهاز المستخدم
 
 export default async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ message: 'Method Not Allowed' });

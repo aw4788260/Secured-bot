@@ -1,8 +1,8 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper'; // 1. الحارس الأساسي (الذي يحتوي الآن على فحص App Check)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // 1. الحارس الأساسي (الذي يحتوي الآن على فحص App Check)
 import { serialize } from 'cookie';
-import { CLEAR_PUSH_TOKENS } from '../../../lib/pushRegistration';
-import { invalidateUserCaches } from '../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { CLEAR_PUSH_TOKENS } from '../../../lib/push/pushRegistration';
+import { invalidateUserCaches } from '../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 export default async (req, res) => {
   // 1. السماح فقط بطلبات POST (ممارسة أمنية أفضل لتسجيل الخروج)

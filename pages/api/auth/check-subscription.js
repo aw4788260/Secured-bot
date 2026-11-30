@@ -1,4 +1,4 @@
-import { checkUserAccess } from '../../../lib/authHelper';
+import { checkUserAccess } from '../../../lib/auth/authHelper';
 
 export default async (req, res) => {
   // نقبل GET أو POST حسب ما يرسله التطبيق

@@ -1,7 +1,7 @@
 // pages/api/auth/verify-otp.js
-import { verifyOtp } from '../../../lib/otpHelper';
-import { supabase } from '../../../lib/supabaseClient';
-import { verifyClientAttestation, softUserIdFromRequest, ATTESTATION_FAILED_MESSAGE } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { verifyOtp } from '../../../lib/auth/otpHelper';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { verifyClientAttestation, softUserIdFromRequest, ATTESTATION_FAILED_MESSAGE } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
 
 const ALLOWED_PURPOSES = ['signup', 'reset_password', 'change_email'];
 

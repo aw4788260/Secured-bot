@@ -1,8 +1,8 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import bcrypt from 'bcryptjs';
-import { consumeVerifyToken } from '../../../lib/otpHelper';
-import { verifyClientAttestation, ATTESTATION_FAILED_MESSAGE } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
-import { applyAutoEnrollToUser } from '../../../lib/autoEnrollHelper'; // 🎁 التفعيل التلقائي للحسابات الجديدة
+import { consumeVerifyToken } from '../../../lib/auth/otpHelper';
+import { verifyClientAttestation, ATTESTATION_FAILED_MESSAGE } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { applyAutoEnrollToUser } from '../../../lib/access/autoEnrollHelper'; // 🎁 التفعيل التلقائي للحسابات الجديدة
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

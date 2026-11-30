@@ -1,7 +1,7 @@
 // pages/api/auth/send-otp.js
-import { supabase } from '../../../lib/supabaseClient';
-import { requestOtp, maskEmail } from '../../../lib/otpHelper';
-import { verifyClientAttestation, softUserIdFromRequest, ATTESTATION_FAILED_MESSAGE } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { supabase } from '../../../lib/core/supabaseClient';
+import { requestOtp, maskEmail } from '../../../lib/auth/otpHelper';
+import { verifyClientAttestation, softUserIdFromRequest, ATTESTATION_FAILED_MESSAGE } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_REGEX = /^[a-zA-Z0-9]+$/;

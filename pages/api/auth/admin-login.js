@@ -1,5 +1,5 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { getClientIp } from '../../../lib/clientIp';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { getClientIp } from '../../../lib/core/clientIp';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
