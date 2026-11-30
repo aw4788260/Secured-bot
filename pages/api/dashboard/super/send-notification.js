@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { sendToUser, sendToTopicOrThrow, hasPushToken, PUSH_USER_COLUMNS } from '../../../../lib/pushService';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { sendToUser, sendToTopicOrThrow, hasPushToken, PUSH_USER_COLUMNS } from '../../../../lib/push/pushService';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 
 export default async (req, res) => {
   // 1. التحقق من أن المرسل هو المدير العام

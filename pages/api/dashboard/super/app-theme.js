@@ -5,16 +5,16 @@
 //   DELETE → إعادة الألوان للوضع الافتراضي (يحذف الصف، فالتطبيق يرجع لألوانه المدمجة)
 // ملاحظة: مستقل عن /settings عمداً — ذاك الـ POST يعمل upsert لمفاتيحه كلها
 // بقيمة فارغة لو غابت، فمش هنخلط مفتاحنا معاه.
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { invalidateAppSettings } from '../../../../lib/appSettingsCache';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { invalidateAppSettings } from '../../../../lib/cache/appSettingsCache';
 import {
   APP_THEME_SETTING_KEY,
   DEFAULT_APP_THEME,
   APP_THEME_KEYS,
   parseStoredTheme,
   sanitizeTheme,
-} from '../../../../lib/appThemeHelper';
+} from '../../../../lib/content/appThemeHelper';
 
 export default async function handler(req, res) {
   const authResult = await requireSuperAdmin(req, res);

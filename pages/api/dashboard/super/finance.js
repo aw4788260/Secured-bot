@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { getUtcBoundary } from '../../../../lib/egyptTime';
-import { getGlobalPlatformPercentage, computeTeacherBilling } from '../../../../lib/teacherBillingHelper';
-import { getTeamBadgesForTeachers } from '../../../../lib/teamHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { getUtcBoundary } from '../../../../lib/core/egyptTime';
+import { getGlobalPlatformPercentage, computeTeacherBilling } from '../../../../lib/teachers/teacherBillingHelper';
+import { getTeamBadgesForTeachers } from '../../../../lib/teachers/teamHelper';
 
 // 🔢 Supabase/PostgREST يقطع أي استعلام عند ~1000 صف (max-rows) بدون أي خطأ.
 // الاستعلام المجمّع لطلبات كل المدرسين كان بيتقص بصمت لما عدد الطلبات في الفترة يعدّي 1000،

@@ -1,7 +1,7 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { getUtcBoundary } from '../../../../lib/egyptTime';
-import { computeTeacherBilling } from '../../../../lib/teacherBillingHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { getUtcBoundary } from '../../../../lib/core/egyptTime';
+import { computeTeacherBilling } from '../../../../lib/teachers/teacherBillingHelper';
 
 export default async function handler(req, res) {
   // 🆔 إعداد لوجات التتبع (Logs)

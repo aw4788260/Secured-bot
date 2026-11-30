@@ -1,16 +1,16 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 import {
   normalizePlayerSettings,
   defaultPlayerSettings,
   validatePlayerSettingsPayload,
-} from '../../../../lib/playerSettingsHelper';
+} from '../../../../lib/content/playerSettingsHelper';
 import {
   AUTO_ENROLL_KEY,
   defaultAutoEnrollConfig,
   normalizeAutoEnrollConfig,
-} from '../../../../lib/autoEnrollHelper';
-import { invalidateAppSettings } from '../../../../lib/appSettingsCache'; // ⚙️ كاش الإعدادات
+} from '../../../../lib/access/autoEnrollHelper';
+import { invalidateAppSettings } from '../../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات
 
 export default async function handler(req, res) {
   // 1. التحقق من الصلاحية (سوبر أدمن فقط)

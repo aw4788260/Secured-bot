@@ -1,9 +1,9 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 import {
   DEFAULT_TEACHER_PERMISSIONS,
   sanitizePermissionsInput,
-} from '../../../../lib/teacherPermissions';
+} from '../../../../lib/teachers/teacherPermissions';
 
 // ===================================================================
 // 🛡️ [Super Admin] عرض/تعديل صلاحيات معلم معيّن (رفع PDF / فيديو / امتحانات)

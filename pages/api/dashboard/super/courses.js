@@ -51,10 +51,10 @@
 //     it simply changes what future report calculations use.
 // ============================================================
 
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { buildActiveAccessFilter, recalculateExistingAccess } from '../../../../lib/accessExpiryHelper';
-import { invalidateAllAccessCaches } from '../../../../lib/accessCache'; // 🗄️ إبطال كاش الاشتراكات بعد إعادة حساب المدد
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { buildActiveAccessFilter, recalculateExistingAccess } from '../../../../lib/access/accessExpiryHelper';
+import { invalidateAllAccessCaches } from '../../../../lib/access/accessCache'; // 🗄️ إبطال كاش الاشتراكات بعد إعادة حساب المدد
 
 export default async function handler(req, res) {
   const authResult = await requireSuperAdmin(req, res);

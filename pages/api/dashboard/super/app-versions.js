@@ -6,9 +6,9 @@
 //   POST : إنشاء صف منصة مفقودة (مثلاً huawei) من لوحة التحكم بدون SQL
 // السوبر أدمن فقط (كان هذا المسار بلا حماية سابقاً).
 // ------------------------------------------------------------------
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { invalidateAppVersions } from '../../../../lib/appVersionCache'; // 📱 إبطال كاش check-version
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { invalidateAppVersions } from '../../../../lib/cache/appVersionCache'; // 📱 إبطال كاش check-version
 
 const PLATFORMS = ['android', 'ios', 'huawei'];
 const VERSION_REGEX = /^\d+(\.\d+){0,3}$/;

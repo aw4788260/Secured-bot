@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { invalidateAppCheckWhitelistCache } from '../../../../lib/appCheckWhitelist';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { invalidateAppCheckWhitelistCache } from '../../../../lib/auth/appCheckWhitelist';
 
 export default async function handler(req, res) {
   // 1. حماية المسار: تأكد أن من يطلب هذا الـ API هو السوبر أدمن فقط

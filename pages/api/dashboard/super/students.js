@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/accessExpiryHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/access/accessExpiryHelper';
 import bcrypt from 'bcryptjs'; // ✅ استخدام bcryptjs بناءً على طلبك
-import { invalidateUserCaches, invalidateAllAccessCaches } from '../../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { invalidateUserCaches, invalidateAllAccessCaches } from '../../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 // حد أقصى لحجم الصفحة (نفس القاعدة المستخدمة في لوحة المعلم)
 const MAX_PAGE_SIZE = 100;

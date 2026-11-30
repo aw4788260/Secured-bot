@@ -33,8 +33,8 @@
 // so we can give a friendly Arabic error instead of a raw failure.
 // ============================================================
 
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 
 export default async function handler(req, res) {
   const authResult = await requireSuperAdmin(req, res);

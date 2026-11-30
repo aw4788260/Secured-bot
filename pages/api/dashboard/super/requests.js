@@ -1,7 +1,7 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/accessExpiryHelper';
-import { attachCourseOwnerTeachers } from '../../../../lib/requestOwnerHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/access/accessExpiryHelper';
+import { attachCourseOwnerTeachers } from '../../../../lib/requests/requestOwnerHelper';
 
 export default async function handler(req, res) {
   // 1. التحقق من صلاحية السوبر أدمن

@@ -1,5 +1,5 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
 
 // دالة مساعدة لتحويل وقت يوتيوب المعقد إلى وقت عادي
 const parseDuration = (isoDuration) => {

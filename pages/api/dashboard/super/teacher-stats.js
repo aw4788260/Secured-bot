@@ -1,7 +1,7 @@
 // pages/api/dashboard/super/teacher-stats.js
-import { supabase } from '../../../../lib/supabaseClient';
-import { db } from '../../../../lib/firebaseAdmin';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { db } from '../../../../lib/core/firebaseAdmin';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 
 // ============================================================
 // ⏱️ أدوات توقيت القاهرة (نفس المنطق المستخدم في teacher/stats.js و teacher/watch-stats.js)

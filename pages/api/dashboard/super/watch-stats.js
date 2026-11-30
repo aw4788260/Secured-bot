@@ -1,5 +1,5 @@
-import { db } from '../../../../lib/firebaseAdmin';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
+import { db } from '../../../../lib/core/firebaseAdmin';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
 
 // ============================================================================
 // 📺 إحصائيات المشاهدات لآخر 7 أيام — سوبر أدمن (Firebase — video_views)

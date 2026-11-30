@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { VALID_BILLING_METHODS } from '../../../../lib/teacherBillingHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { VALID_BILLING_METHODS } from '../../../../lib/teachers/teacherBillingHelper';
 import bcrypt from 'bcryptjs';
-import { invalidateAllAuthCaches } from '../../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { invalidateAllAuthCaches } from '../../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 // --- دالة مساعدة للتحقق من حقول طريقة حساب الأرباح (Billing Method) ---
 // ترجع { error } لو في مشكلة، أو { billing_method, custom_percentage, new_student_price,

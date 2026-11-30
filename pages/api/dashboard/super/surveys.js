@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireSuperAdmin } from '../../../../lib/dashboardHelper';
-import { sendToTopicOrThrow } from '../../../../lib/pushService';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireSuperAdmin } from '../../../../lib/auth/dashboardHelper';
+import { sendToTopicOrThrow } from '../../../../lib/push/pushService';
 
 // إرسال إشعار جماعي (Push) لكل الطلاب بإنشاء استبيان جديد.
 // لا يرمي أخطاء للخارج أبداً — فشل الإشعار لا يجب أن يفشل إنشاء الاستبيان.
