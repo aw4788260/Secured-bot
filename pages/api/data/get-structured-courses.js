@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { checkUserAccess } from '../../../lib/authHelper'; // [✅] استدعاء الحارس الأمني
-import { isAccessRowActive } from '../../../lib/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
+import { supabase } from '../../../lib/core/supabaseClient';
+import { checkUserAccess } from '../../../lib/auth/authHelper'; // [✅] استدعاء الحارس الأمني
+import { isAccessRowActive } from '../../../lib/access/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
 
 const subjectQuery = `
   id, title, sort_order,
