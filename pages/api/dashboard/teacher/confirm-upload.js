@@ -1,9 +1,9 @@
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
-import { supabase } from '../../../../lib/supabaseClient';
-import { bunnyIdBelongsToOtherTeacher } from '../../../../lib/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
-import { checkUploadSessionOwner, releaseUploadSession } from '../../../../lib/uploadSessionLedger'; // 🔒 الـ GUID من جلسة رفع هذا المعلم فقط
-import { createUploadLogger } from '../../../../lib/uploadLogger';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { checkTeacherPermission } from '../../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { bunnyIdBelongsToOtherTeacher } from '../../../../lib/media/contentWriteGuard'; // 🔒 منع ربط فيديو مدرس آخر
+import { checkUploadSessionOwner, releaseUploadSession } from '../../../../lib/media/uploadSessionLedger'; // 🔒 الـ GUID من جلسة رفع هذا المعلم فقط
+import { createUploadLogger } from '../../../../lib/media/uploadLogger';
 
 // ===================================================================
 // ✅ تأكيد اكتمال الرفع المباشر وحفظ الفيديو في قاعدة البيانات

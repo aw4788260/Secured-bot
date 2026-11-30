@@ -1,6 +1,6 @@
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { supabase } from '../../../../lib/supabaseClient';
-import { getBunnyVideoStatus } from '../../../../lib/bunnyStream';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { getBunnyVideoStatus } from '../../../../lib/media/bunnyStream';
 
 // ===================================================================
 // 📊 الاستعلام عن حالة معالجة فيديو واحد فقط على Bunny Stream

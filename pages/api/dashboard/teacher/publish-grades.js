@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../../lib/pushService';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../../lib/push/pushService';
 
 // ============================================================
 // POST /api/dashboard/teacher/publish-grades

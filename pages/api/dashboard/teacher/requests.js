@@ -1,10 +1,10 @@
 // pages/api/dashboard/teacher/requests.js
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { notifyStudentSubscriptionDecision } from '../../../../lib/notifyHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/accessExpiryHelper';
-import { attachCourseOwnerTeachers } from '../../../../lib/requestOwnerHelper';
-import { findForeignGrantItems } from '../../../../lib/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { notifyStudentSubscriptionDecision } from '../../../../lib/push/notifyHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/access/accessExpiryHelper';
+import { attachCourseOwnerTeachers } from '../../../../lib/requests/requestOwnerHelper';
+import { findForeignGrantItems } from '../../../../lib/requests/requestItemsGuard'; // 🔒 منع منح محتوى مدرس آخر
 
 export default async (req, res) => {
   const { user, error } = await requireTeacherOrAdmin(req, res);

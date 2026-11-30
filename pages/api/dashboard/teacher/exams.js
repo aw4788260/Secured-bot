@@ -1,8 +1,8 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
-import { sendToTopicOrThrow } from '../../../../lib/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
-import { normalizeExplanation } from '../../../../lib/examExplanation'; // ✅ شرح اختياري لأسئلة MCQ
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { checkTeacherPermission } from '../../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
+import { sendToTopicOrThrow } from '../../../../lib/push/pushService'; // ✅ إرسال الإشعارات (FCM + HMS)
+import { normalizeExplanation } from '../../../../lib/content/examExplanation'; // ✅ شرح اختياري لأسئلة MCQ
 
 export default async (req, res) => {
   // 1. التحقق من الصلاحية

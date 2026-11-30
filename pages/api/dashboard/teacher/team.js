@@ -1,6 +1,6 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { invalidateUserCaches } from '../../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { invalidateUserCaches } from '../../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 // 🔒 حد معدّل لبحث الطلاب (في الذاكرة، لكل حساب): حتى مع المطابقة التامة،
 // نمنع التخمين الآلي (تجربة آلاف اليوزرات/الأرقام) لتجميع بيانات الطلاب.

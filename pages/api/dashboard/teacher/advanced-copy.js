@@ -1,7 +1,7 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { checkTeacherPermission } from '../../../../lib/teacherPermissions';
-import { sendToTopicOrThrow } from '../../../../lib/pushService';
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { checkTeacherPermission } from '../../../../lib/teachers/teacherPermissions';
+import { sendToTopicOrThrow } from '../../../../lib/push/pushService';
 
 // ===================================================================
 // 🔔 إرسال إشعار فوري لصف فيديو واحد (مخصص لحالة النسخ بعد اكتمال الفيديو)

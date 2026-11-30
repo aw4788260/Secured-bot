@@ -2,9 +2,9 @@ import formidable from 'formidable';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { checkTeacherPermission } from '../../../../lib/teacherPermissions';
-import { parseApkg, AnkiImportError } from '../../../../lib/ankiImport';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { checkTeacherPermission } from '../../../../lib/teachers/teacherPermissions';
+import { parseApkg, AnkiImportError } from '../../../../lib/content/ankiImport';
 
 // ============================================================
 // 📦 [Teacher Dashboard] استيراد ملف Anki / AnkiDroid (.apkg) إلى بطاقات فلاش كاردس

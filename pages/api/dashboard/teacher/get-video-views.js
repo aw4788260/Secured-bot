@@ -1,5 +1,5 @@
-import { db } from '../../../../lib/firebaseAdmin';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper'; 
+import { db } from '../../../../lib/core/firebaseAdmin';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper'; 
 
 export default async function handler(req, res) {
     if (req.method !== 'GET') {

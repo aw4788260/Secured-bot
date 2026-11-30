@@ -1,11 +1,11 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/accessExpiryHelper';
-import { getTeacherTeamContext, getTeamPackages } from '../../../../lib/teamHelper';
-import { grantPackagesToUsers } from '../../../../lib/grantHelper';
-import { buildManualActivationNote } from '../../../../lib/manualActivationNote'; // 📝 ملاحظة المدرس عند التفعيل
-import { notifyStudentsManualActivation } from '../../../../lib/notifyHelper';
-import { invalidateUserCaches } from '../../../../lib/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { buildGrantTimestamps, isExemptFromExpiry } from '../../../../lib/access/accessExpiryHelper';
+import { getTeacherTeamContext, getTeamPackages } from '../../../../lib/teachers/teamHelper';
+import { grantPackagesToUsers } from '../../../../lib/access/grantHelper';
+import { buildManualActivationNote } from '../../../../lib/requests/manualActivationNote'; // 📝 ملاحظة المدرس عند التفعيل
+import { notifyStudentsManualActivation } from '../../../../lib/push/notifyHelper';
+import { invalidateUserCaches } from '../../../../lib/access/accessCache'; // 🗄️ إبطال الكاش (cacheConfig.js)
 
 // 🔒 سعر التقرير (report_price) بيانات مالية داخلية — لا تُرسل لمتصفح المدرس/القائد.
 // نحذفه من الباقة ومن كل كورس بداخلها قبل الإرسال. (منطق المنح في السيرفر

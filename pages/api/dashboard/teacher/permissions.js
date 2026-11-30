@@ -1,5 +1,5 @@
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { getTeacherPermissions, DEFAULT_TEACHER_PERMISSIONS } from '../../../../lib/teacherPermissions';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { getTeacherPermissions, DEFAULT_TEACHER_PERMISSIONS } from '../../../../lib/teachers/teacherPermissions';
 
 // ===================================================================
 // 📋 [Teacher Dashboard] جلب صلاحيات المعلم الحالي (رفع PDF / فيديو / امتحانات)

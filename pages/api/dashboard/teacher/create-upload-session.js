@@ -1,9 +1,9 @@
 import crypto from 'crypto';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { checkTeacherPermission } from '../../../../lib/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
-import { supabase } from '../../../../lib/supabaseClient';
-import { createUploadLogger } from '../../../../lib/uploadLogger';
-import { recordUploadSession, releaseUploadSession } from '../../../../lib/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { checkTeacherPermission } from '../../../../lib/teachers/teacherPermissions'; // ✅ التحقق من صلاحيات المعلم
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { createUploadLogger } from '../../../../lib/media/uploadLogger';
+import { recordUploadSession, releaseUploadSession } from '../../../../lib/media/uploadSessionLedger'; // 🔒 سجل جلسات الرفع
 
 // ===================================================================
 // 🔑 إنشاء جلسة رفع مباشرة (TUS) من جهاز المعلم إلى Bunny Stream

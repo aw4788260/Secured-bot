@@ -1,4 +1,4 @@
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper'; // ✅ استخدام حماية الداشبورد
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper'; // ✅ استخدام حماية الداشبورد
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';

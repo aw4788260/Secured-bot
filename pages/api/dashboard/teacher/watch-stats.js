@@ -1,5 +1,5 @@
-import { db } from '../../../../lib/firebaseAdmin';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
+import { db } from '../../../../lib/core/firebaseAdmin';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
 
 // ============================================================================
 // 📺 إحصائيات المشاهدات لآخر 7 أيام (Firebase — video_views)

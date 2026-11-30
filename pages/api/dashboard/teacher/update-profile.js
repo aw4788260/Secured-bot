@@ -1,7 +1,7 @@
-import { supabase } from '../../../../lib/supabaseClient';
-import { requireTeacherOrAdmin } from '../../../../lib/dashboardHelper';
-import { BASE_URL } from '../../../../lib/config'; // ✅ استيراد ملف الإعدادات
-import { getTeacherTeamContext } from '../../../../lib/teamHelper'; // 👥 شارة الفريق/القائد في لوحة المدرس
+import { supabase } from '../../../../lib/core/supabaseClient';
+import { requireTeacherOrAdmin } from '../../../../lib/auth/dashboardHelper';
+import { BASE_URL } from '../../../../lib/core/config'; // ✅ استيراد ملف الإعدادات
+import { getTeacherTeamContext } from '../../../../lib/teachers/teamHelper'; // 👥 شارة الفريق/القائد في لوحة المدرس
 import bcrypt from 'bcryptjs';
 
 export default async (req, res) => {
