@@ -1,4 +1,4 @@
-import { verifyTeacher } from '../../../lib/teacherAuth';
+import { verifyTeacher } from '../../../lib/teachers/teacherAuth';
 import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
