@@ -1,5 +1,5 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { sendToTopicOrThrow } from '../../../lib/pushService';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { sendToTopicOrThrow } from '../../../lib/push/pushService';
 
 // ============================================================
 // 🔔 Cron Job: إرسال إشعارات الامتحانات عند موعد بدئها

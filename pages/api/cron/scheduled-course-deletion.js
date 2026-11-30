@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
-import { deepDeleteCourse } from '../../../lib/courseDeletionHelper';
-import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../lib/pushService';
+import { supabase } from '../../../lib/core/supabaseClient';
+import { deepDeleteCourse } from '../../../lib/content/courseDeletionHelper';
+import { sendToUser, hasPushToken, PUSH_USER_COLUMNS } from '../../../lib/push/pushService';
 
 // ============================================================
 // 🗓️ Cron Job: حذف الكورسات المجدولة للحذف (Feature A)

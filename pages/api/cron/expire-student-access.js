@@ -1,4 +1,4 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 
 // ============================================================
 // ⏳ Cron Job: تنظيف صلاحيات الطلاب منتهية الصلاحية (Feature B)
