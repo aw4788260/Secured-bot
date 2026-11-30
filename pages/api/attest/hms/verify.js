@@ -8,8 +8,8 @@
 // `X-App-Attestation` header (checked in step 17).
 // ------------------------------------------------------------------
 import crypto from 'crypto';
-import { getClientIp } from '../../../../lib/clientIp';
-import { verifyHmsSysIntegrity, issueAttestationToken, isRateLimited } from '../../../../lib/hmsAttest';
+import { getClientIp } from '../../../../lib/core/clientIp';
+import { verifyHmsSysIntegrity, issueAttestationToken, isRateLimited } from '../../../../lib/auth/hmsAttest';
 
 const MAX_REQUESTS_PER_MINUTE_PER_IP = 20;
 

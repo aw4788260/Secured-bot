@@ -7,8 +7,8 @@
 // The nonce is HMAC-bound to deviceId, expires in 5 minutes and works once.
 // ------------------------------------------------------------------
 import crypto from 'crypto';
-import { getClientIp } from '../../../../lib/clientIp';
-import { createNonce, isRateLimited } from '../../../../lib/hmsAttest';
+import { getClientIp } from '../../../../lib/core/clientIp';
+import { createNonce, isRateLimited } from '../../../../lib/auth/hmsAttest';
 
 const MAX_REQUESTS_PER_MINUTE_PER_IP = 30;
 
