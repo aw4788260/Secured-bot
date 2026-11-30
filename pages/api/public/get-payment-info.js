@@ -1,7 +1,7 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import jwt from 'jsonwebtoken';
-import admin from '../../../lib/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
-import { verifyClientAttestation } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import admin from '../../../lib/core/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
+import { verifyClientAttestation } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
 
 export default async (req, res) => {
   // السماح فقط بطلبات GET

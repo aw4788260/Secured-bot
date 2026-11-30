@@ -1,9 +1,9 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import jwt from 'jsonwebtoken';
-import admin from '../../../lib/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
-import { verifyClientAttestation } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
-import { isAccessRowActive } from '../../../lib/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
-import { getAccessRows } from '../../../lib/accessCache'; // 🗄️ صفوف اشتراك الطالب (كاش قصير؛ التحكم: cacheConfig.js)
+import admin from '../../../lib/core/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
+import { verifyClientAttestation } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { isAccessRowActive } from '../../../lib/access/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
+import { getAccessRows } from '../../../lib/access/accessCache'; // 🗄️ صفوف اشتراك الطالب (كاش قصير؛ التحكم: cacheConfig.js)
 
 export default async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ message: 'Method Not Allowed' });

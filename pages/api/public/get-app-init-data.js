@@ -1,12 +1,12 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 import jwt from 'jsonwebtoken';
-import { BASE_URL } from '../../../lib/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
-import admin from '../../../lib/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
-import { verifyClientAttestation } from '../../../lib/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
-import { isAccessRowActive } from '../../../lib/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
-import { buildPushTokenUpdate } from '../../../lib/pushRegistration'; // 🔔 توكن الإشعارات (FCM / HMS)
-import { warmFromInit, getInvalidationSeq } from '../../../lib/accessCache'; // 🗄️ تسخين كاش المستخدم/الاشتراكات (التحكم: cacheConfig.js)
-import { getSettings } from '../../../lib/appSettingsCache'; // ⚙️ كاش الإعدادات (free_mode يُقرأ مباشرة دائماً)
+import { BASE_URL } from '../../../lib/core/config'; // ✅ 1. استيراد ملف الإعدادات الموحد
+import admin from '../../../lib/core/firebaseAdmin'; // ✅ إضافة استيراد فايربيز آدمن للتحقق
+import { verifyClientAttestation } from '../../../lib/auth/clientAttestation'; // 🆕 App Check / هواوي / القائمة البيضاء
+import { isAccessRowActive } from '../../../lib/access/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول (Feature B)
+import { buildPushTokenUpdate } from '../../../lib/push/pushRegistration'; // 🔔 توكن الإشعارات (FCM / HMS)
+import { warmFromInit, getInvalidationSeq } from '../../../lib/access/accessCache'; // 🗄️ تسخين كاش المستخدم/الاشتراكات (التحكم: cacheConfig.js)
+import { getSettings } from '../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات (free_mode يُقرأ مباشرة دائماً)
 
 export default async (req, res) => {
   

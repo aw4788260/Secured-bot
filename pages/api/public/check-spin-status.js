@@ -1,6 +1,6 @@
-import { supabase } from '../../../lib/supabaseClient';
+import { supabase } from '../../../lib/core/supabaseClient';
 
-import { getClientIp } from '../../../lib/clientIp';
+import { getClientIp } from '../../../lib/core/clientIp';
 export default async function handler(req, res) {
     const { fingerprint } = req.query;
     

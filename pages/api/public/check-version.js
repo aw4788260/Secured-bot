@@ -1,5 +1,5 @@
 // pages/api/public/check-version.js
-import { getAppVersionRow } from '../../../lib/appVersionCache'; // 📱 كاش قصير (التحكم: cacheConfig.js → CACHE_VERSION_TTL_SEC)
+import { getAppVersionRow } from '../../../lib/cache/appVersionCache'; // 📱 كاش قصير (التحكم: cacheConfig.js → CACHE_VERSION_TTL_SEC)
 
 export default async function handler(req, res) {
   // السماح فقط بطلبات GET

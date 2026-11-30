@@ -2,8 +2,8 @@
 // 🎨 ألوان التطبيق المخصصة (عام — التطبيق بيطلبه عند الإقلاع قبل تسجيل الدخول).
 // الرد: { success, version, colors } — colors = null معناها "استخدم الألوان الافتراضية".
 // التطبيق عنده ألوان افتراضية مدمجة + كاش محلي، فأي فشل هنا مش بيأثر عليه.
-import { getSettings } from '../../../lib/appSettingsCache';
-import { APP_THEME_SETTING_KEY, parseStoredTheme } from '../../../lib/appThemeHelper';
+import { getSettings } from '../../../lib/cache/appSettingsCache';
+import { APP_THEME_SETTING_KEY, parseStoredTheme } from '../../../lib/content/appThemeHelper';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
