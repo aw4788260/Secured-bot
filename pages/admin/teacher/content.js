@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { useBunnyUploadQueue } from '../../../hooks/useBunnyUploadQueue';
 import UploadQueueWidget from '../../../components/UploadQueueWidget';
 import FlashcardDeckEditor from '../../../components/FlashcardDeckEditor'; // 🗂️ محرر مجموعات الفلاش كاردس
+import WatermarkEditor from '../../../components/WatermarkEditor'; // 💧 محرر العلامة المائية (كورس/مادة)
 
 // --- أيقونات SVG (محدثة لتتوافق مع الألوان الديناميكية) ---
 const Icons = {
@@ -92,6 +93,9 @@ export default function ContentManager() {
 
   // 🗂️ Flashcards: محرر المجموعات { deckId: number|null } — null = المحرر مغلق
   const [deckEditor, setDeckEditor] = useState(null);
+
+  // 💧 العلامة المائية: { level: 'course'|'subject', id, title } — null = المحرر مغلق
+  const [watermarkTarget, setWatermarkTarget] = useState(null);
 
   // Exam Editor
   const [showExamSidebar, setShowExamSidebar] = useState(false);
@@ -915,6 +919,9 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
               {selectedChapter && <button className="btn-secondary edit" onClick={() => openModal('edit_chapter', selectedChapter)}>{Icons.edit} تعديل الفصل</button>}
               {selectedSubject && !selectedChapter && <button className="btn-secondary edit" onClick={() => openModal('edit_subject', selectedSubject)}>{Icons.edit} تعديل المادة</button>}
               {selectedCourse && !selectedSubject && <button className="btn-secondary edit" onClick={() => openModal('edit_course', selectedCourse)}>{Icons.edit} تعديل الكورس</button>}
+              {/* 💧 العلامة المائية للطلاب (فيديو + PDF) — على مستوى الكورس أو المادة */}
+              {selectedSubject && !selectedChapter && <button className="btn-secondary edit" onClick={() => setWatermarkTarget({ level: 'subject', id: selectedSubject.id, title: selectedSubject.title })}>💧 العلامة المائية</button>}
+              {selectedCourse && !selectedSubject && <button className="btn-secondary edit" onClick={() => setWatermarkTarget({ level: 'course', id: selectedCourse.id, title: selectedCourse.title })}>💧 العلامة المائية</button>}
               
               {/* Add/Back Buttons */}
               {!selectedCourse && <button className="btn-primary" onClick={() => openModal('add_course')}>{Icons.add} كورس جديد</button>}
@@ -944,6 +951,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                       {formatScheduledDeletionBadge(c.scheduled_deletion_at) && (
                           <small className="policy-badge danger-badge">{formatScheduledDeletionBadge(c.scheduled_deletion_at)}</small>
                       )}
+                      {c.watermark_settings && <small className="policy-badge">💧 علامة مائية مخصصة</small>}
                   </div>
               ))}
           </div>
@@ -974,6 +982,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                           {s.chapters?.length || 0} فصول
                           {formatAccessDurationBadge(s.access_duration_days ?? selectedCourse.access_duration_days) && ` • ${formatAccessDurationBadge(s.access_duration_days ?? selectedCourse.access_duration_days)}`}
                       </small>
+                      {s.watermark_settings && <small className="policy-badge">💧 علامة مائية مخصصة</small>}
                   </div>
               ))}
           </div>
@@ -1515,6 +1524,18 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
               showAlert={showAlert}
               onSaved={() => refreshView()}
               onClose={() => setDeckEditor(null)}
+          />
+      )}
+
+      {/* 💧 Watermark Editor */}
+      {watermarkTarget && (
+          <WatermarkEditor
+              key={`${watermarkTarget.level}-${watermarkTarget.id}`}
+              level={watermarkTarget.level}
+              id={watermarkTarget.id}
+              title={watermarkTarget.title}
+              onSaved={() => refreshView()}
+              onClose={() => setWatermarkTarget(null)}
           />
       )}
 
