@@ -420,7 +420,8 @@ export default async function handler(req, res) {
 
           for (const oldSub of (sourceSubjects || [])) {
               const { data: newSub } = await supabase.from('subjects').insert({
-                  course_id: targetCourseId, title: oldSub.title, price: oldSub.price, sort_order: oldSub.sort_order // الاسم الأصلي
+                  course_id: targetCourseId, title: oldSub.title, price: oldSub.price, sort_order: oldSub.sort_order, // الاسم الأصلي
+                  watermark_settings: oldSub.watermark_settings ?? null // 💧 تُنسخ إعدادات العلامة المائية الخاصة بالمادة
               }).select().single();
 
               const chaptersToCopy = oldSub.chapters.filter(ch => selected.chapters.includes(ch.id));
