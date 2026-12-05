@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { IcoPlay, IcoDroplet, IcoFilm, IcoFile } from './Icons';
 
 // ============================================================
 // 💧 محرر العلامة المائية (لوحة المدرس)
@@ -65,7 +66,7 @@ function VideoPreview({ cfg }) {
 
   return (
     <div className="wme-video">
-      <div className="wme-video-hint">▶ معاينة الفيديو</div>
+      <div className="wme-video-hint"><IcoPlay fill="currentColor" style={{ marginInlineEnd: 6 }} /> معاينة الفيديو</div>
       {cfg.enabled ? (
         <div
           className="wme-wm-video"
@@ -368,7 +369,7 @@ export default function WatermarkEditor({ level, id, title, onClose, onSaved }) 
     <div className="wme-overlay" onClick={onClose}>
       <div className="wme-box" onClick={(e) => e.stopPropagation()} dir="rtl">
         <div className="wme-head">
-          <h3>💧 العلامة المائية — {isSubject ? 'المادة' : 'الكورس'}: {title}</h3>
+          <h3><IcoDroplet /> العلامة المائية — {isSubject ? 'المادة' : 'الكورس'}: {title}</h3>
           <button type="button" className="wme-x" onClick={onClose} aria-label="إغلاق">✕</button>
         </div>
 
@@ -378,8 +379,8 @@ export default function WatermarkEditor({ level, id, title, onClose, onSaved }) 
         {!loading && data && view && (
           <>
             <div className="wme-tabs">
-              <button type="button" className={tab === 'video' ? 'on' : ''} onClick={() => setTab('video')}>🎬 الفيديو</button>
-              <button type="button" className={tab === 'pdf' ? 'on' : ''} onClick={() => setTab('pdf')}>📄 ملفات PDF</button>
+              <button type="button" className={tab === 'video' ? 'on' : ''} onClick={() => setTab('video')}><IcoFilm /> الفيديو</button>
+              <button type="button" className={tab === 'pdf' ? 'on' : ''} onClick={() => setTab('pdf')}><IcoFile /> ملفات PDF</button>
             </div>
 
             <div className="wme-body">
