@@ -284,6 +284,7 @@ export default async function handler(req, res) {
                       randomize_questions: oldExam.randomize_questions,
                       randomize_options: oldExam.randomize_options,
                       allow_retake: oldExam.allow_retake,
+                      essay_auto_reveal: oldExam.essay_auto_reveal,
                       is_active: oldExam.is_active,
                       sort_order: oldExam.sort_order,
                       // ⚠️ لا يتم نسخ علَم الإشعار عمداً حتى لا يعيد الكرون إشعار الطلاب بامتحان جديد بالخطأ
@@ -420,8 +421,7 @@ export default async function handler(req, res) {
 
           for (const oldSub of (sourceSubjects || [])) {
               const { data: newSub } = await supabase.from('subjects').insert({
-                  course_id: targetCourseId, title: oldSub.title, price: oldSub.price, sort_order: oldSub.sort_order, // الاسم الأصلي
-                  watermark_settings: oldSub.watermark_settings ?? null // 💧 تُنسخ إعدادات العلامة المائية الخاصة بالمادة
+                  course_id: targetCourseId, title: oldSub.title, price: oldSub.price, sort_order: oldSub.sort_order // الاسم الأصلي
               }).select().single();
 
               const chaptersToCopy = oldSub.chapters.filter(ch => selected.chapters.includes(ch.id));
@@ -470,6 +470,7 @@ export default async function handler(req, res) {
                       randomize_questions: oldExam.randomize_questions,
                       randomize_options: oldExam.randomize_options,
                       allow_retake: oldExam.allow_retake,
+                      essay_auto_reveal: oldExam.essay_auto_reveal,
                       is_active: oldExam.is_active,
                       sort_order: oldExam.sort_order,
                       // ⚠️ لا يتم نسخ علَم الإشعار عمداً حتى لا يعيد الكرون إشعار الطلاب بامتحان جديد بالخطأ
