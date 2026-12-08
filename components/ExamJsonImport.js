@@ -493,8 +493,8 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
     <div className="ei-overlay" onClick={busy ? undefined : onClose}>
       <div className="ei-box" onClick={(e) => e.stopPropagation()}>
         <div className="ei-head">
-          <h3>📥 استيراد أسئلة من JSON</h3>
-          <button type="button" className="ei-x" onClick={onClose} disabled={busy}>✕</button>
+          <h3>استيراد أسئلة من JSON</h3>
+          <button type="button" className="ei-x" onClick={onClose} disabled={busy} aria-label="إغلاق">×</button>
         </div>
 
         {/* ───────────── الإدخال ───────────── */}
@@ -515,16 +515,16 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                 </ol>
 
                 <div className="ei-block-title">
-                  <span>🤖 البرومبت الجاهز للـ AI</span>
-                  <button type="button" className="ei-btn small" onClick={onCopyPrompt}>{copied === 'prompt' ? '✔ تم النسخ' : '📋 نسخ البرومبت'}</button>
+                  <span>البرومبت الجاهز للـ AI</span>
+                  <button type="button" className="ei-btn small" onClick={onCopyPrompt}>{copied === 'prompt' ? 'تم النسخ' : 'نسخ البرومبت'}</button>
                 </div>
                 <textarea className="ei-prompt" readOnly value={AI_PROMPT} rows={9} onFocus={(e) => e.target.select()} />
 
                 <div className="ei-block-title">
-                  <span>📄 شكل ملف الـ JSON</span>
+                  <span>شكل ملف الـ JSON</span>
                   <span className="ei-row-btns">
-                    <button type="button" className="ei-btn small" onClick={onCopySchema}>{copied === 'schema' ? '✔ تم النسخ' : '📋 نسخ الشكل'}</button>
-                    <button type="button" className="ei-btn small" onClick={downloadExample}>⬇ تحميل ملف مثال</button>
+                    <button type="button" className="ei-btn small" onClick={onCopySchema}>{copied === 'schema' ? 'تم النسخ' : 'نسخ الشكل'}</button>
+                    <button type="button" className="ei-btn small" onClick={downloadExample}>تحميل ملف مثال</button>
                   </span>
                 </div>
                 <pre className="ei-schema" dir="ltr">{SCHEMA_PREVIEW}</pre>
@@ -547,7 +547,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
               <div className="ei-file">
                 <label className="ei-drop">
                   <input type="file" accept=".json,.txt,application/json,text/plain" onChange={onPickFile} hidden />
-                  <span>📂 اختر ملف JSON{fileName ? ` — ${fileName}` : ''}</span>
+                  <span>اختر ملف JSON{fileName ? ` — ${fileName}` : ''}</span>
                 </label>
                 <p className="ei-hint">أو الصق ناتج الـ AI مباشرة (حتى لو فيه ```json في أوله):</p>
                 <textarea
@@ -558,7 +558,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                   onChange={(e) => { setText(e.target.value); setFileName(''); }}
                   placeholder='{ "questions": [ ... ] }'
                 />
-                {error && <div className="ei-error">⚠️ {error}</div>}
+                {error && <div className="ei-error">{error}</div>}
                 <div className="ei-actions">
                   <button type="button" className="ei-btn" onClick={() => setTab('guide')}>→ التعليمات</button>
                   <button type="button" className="ei-btn primary" onClick={analyze} disabled={!text.trim()}>معاينة ←</button>
@@ -572,11 +572,11 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
         {step === 'preview' && (
           <>
             <div className="ei-summary">
-              <span className="ok">✔ {validRows.length} سؤال صالح</span>
-              {imagesCount > 0 && <span className="img">🖼️ {imagesCount} صورة</span>}
+              <span className="ok">{validRows.length} سؤال صالح</span>
+              {imagesCount > 0 && <span className="img">{imagesCount} صورة</span>}
               {invalidCount > 0 && (
                 <span className="bad">
-                  ✖ {invalidCount} ناقص
+                  {invalidCount} ناقص
                   <button type="button" className="ei-link" onClick={removeInvalid}>حذف الناقص</button>
                 </span>
               )}
@@ -591,7 +591,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                     <div className="ei-card-head">
                       <span className="num">{i + 1}</span>
                       <span className={`badge ${r.type}`}>{r.type === 'essay' ? 'مقالي' : 'اختياري'}</span>
-                      <button type="button" className="ei-del" title="حذف السؤال" onClick={() => removeRow(r.key)}>🗑</button>
+                      <button type="button" className="ei-del" title="حذف السؤال" onClick={() => removeRow(r.key)} aria-label="حذف السؤال"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button>
                     </div>
 
                     <textarea className="ei-q" rows={2} value={r.text} onChange={(e) => updateRow(r.key, { text: e.target.value })} placeholder="نص السؤال" />
@@ -599,7 +599,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                     {r.imageSrc && (
                       <div className="ei-thumb">
                         <img src={r.imageSrc} alt="" loading="lazy" />
-                        <button type="button" onClick={() => updateRow(r.key, { imageSrc: null })}>إزالة الصورة ✕</button>
+                        <button type="button" onClick={() => updateRow(r.key, { imageSrc: null })}>إزالة الصورة</button>
                       </div>
                     )}
 
@@ -611,7 +611,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                             <input className="ei-opt-text" value={o} onChange={(e) => updateOption(r.key, j, e.target.value)} />
                           </label>
                         ))}
-                        {r.explanation && <div className="ei-expl">💡 {r.explanation}</div>}
+                        {r.explanation && <div className="ei-expl">الشرح: {r.explanation}</div>}
                       </div>
                     ) : (
                       <div className="ei-essay">
@@ -622,8 +622,8 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
                       </div>
                     )}
 
-                    {problem && <div className="ei-problem">⚠️ {problem}</div>}
-                    {r.warnings.map((w, k) => <div key={k} className="ei-warnline">ℹ️ {w}</div>)}
+                    {problem && <div className="ei-problem">{problem}</div>}
+                    {r.warnings.map((w, k) => <div key={k} className="ei-warnline">{w}</div>)}
                   </div>
                 );
               })}
@@ -632,7 +632,7 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
             <div className="ei-mode">
               <label><input type="radio" name="ei-mode" checked={mode === 'append'} onChange={() => setMode('append')} /> إضافة إلى الأسئلة الحالية ({existingCount})</label>
               <label><input type="radio" name="ei-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} /> استبدال كل الأسئلة الحالية</label>
-              {mode === 'replace' && existingCount > 0 && <div className="ei-warn">⚠️ الأسئلة الحالية ({existingCount}) هتتشال من المحرر وتتحذف عند الحفظ.</div>}
+              {mode === 'replace' && existingCount > 0 && <div className="ei-warn">الأسئلة الحالية ({existingCount}) هتتشال من المحرر وتتحذف عند الحفظ.</div>}
               <div className="ei-hint">إجمالي الأسئلة في الامتحان بعد الإضافة: <b>{total}</b></div>
             </div>
 
@@ -649,12 +649,12 @@ export default function ExamJsonImport({ existingCount = 0, onImport, onClose })
         {/* ───────────── رفع الصور ───────────── */}
         {step === 'uploading' && (
           <div className="ei-upload">
-            <p className="ei-hint">🖼️ جاري تصغير ورفع الصور… ({up.done}/{up.total})</p>
+            <p className="ei-hint">جاري تصغير ورفع الصور… ({up.done}/{up.total})</p>
             <div className="ei-bar"><div className="ei-fill" style={{ width: `${up.total ? Math.round((up.done / up.total) * 100) : 0}%` }} /></div>
 
             {!busy && up.failed.length > 0 && (
               <>
-                <div className="ei-error">⚠️ فشل رفع {up.failed.length} صورة:</div>
+                <div className="ei-error">فشل رفع {up.failed.length} صورة:</div>
                 <ul className="ei-failed">
                   {up.failed.map((f) => <li key={f.key}><b>{f.label || 'سؤال'}…</b> — {f.error}</li>)}
                 </ul>
