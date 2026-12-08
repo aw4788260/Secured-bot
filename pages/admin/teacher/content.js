@@ -4,8 +4,7 @@ import { useRouter } from 'next/router';
 import { useBunnyUploadQueue } from '../../../hooks/useBunnyUploadQueue';
 import UploadQueueWidget from '../../../components/UploadQueueWidget';
 import FlashcardDeckEditor from '../../../components/FlashcardDeckEditor'; // 🗂️ محرر مجموعات الفلاش كاردس
-import WatermarkEditor from '../../../components/WatermarkEditor'; // 💧 محرر العلامة المائية (كورس/مادة)
-import { IcoZap, IcoDroplet, IcoFolder, IcoFileText, IcoBarChart, IcoLayers, IcoFilm, IcoFile, IcoUpload, IcoClock, IcoCalendar } from '../../../components/Icons';
+import ExamJsonImport from '../../../components/ExamJsonImport'; // 📥 استيراد أسئلة الامتحان من JSON (برومبت AI + صور Base64)
 
 // --- أيقونات SVG (محدثة لتتوافق مع الألوان الديناميكية) ---
 const Icons = {
@@ -38,14 +37,14 @@ const formatScheduledDeletionBadge = (isoString) => {
   if (!isoString) return null;
   const date = new Date(isoString);
   if (isNaN(date.getTime())) return null;
-  return `مجدول للحذف بتاريخ ${date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })}`;
+  return `🗓 مجدول للحذف بتاريخ ${date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })}`;
 };
 
 const formatAccessDurationBadge = (days) => {
   if (days === null || days === undefined) return null;
   const n = Number(days);
   if (!Number.isFinite(n) || n <= 0) return null;
-  return `مدة الوصول: ${n} يوم`;
+  return `⏳ مدة الوصول: ${n} يوم`;
 };
 
 export default function ContentManager() {
@@ -95,12 +94,10 @@ export default function ContentManager() {
   // 🗂️ Flashcards: محرر المجموعات { deckId: number|null } — null = المحرر مغلق
   const [deckEditor, setDeckEditor] = useState(null);
 
-  // 💧 العلامة المائية: { level: 'course'|'subject', id, title } — null = المحرر مغلق
-  const [watermarkTarget, setWatermarkTarget] = useState(null);
-
   // Exam Editor
   const [showExamSidebar, setShowExamSidebar] = useState(false);
-  const [examForm, setExamForm] = useState({ id: null, title: '', duration: 30, requiresName: true, randQ: true, randO: true, startTime: '', endTime: '', questions: [], notifyStudents: false, allowRetake: false });
+  const [showJsonImport, setShowJsonImport] = useState(false); // 📥 مودال استيراد الأسئلة من JSON
+  const [examForm, setExamForm] = useState({ id: null, title: '', duration: 30, requiresName: true, randQ: true, randO: true, startTime: '', endTime: '', questions: [], notifyStudents: false, allowRetake: false, essayAutoReveal: false });
   const [currentQ, setCurrentQ] = useState({ id: null, text: '', image: null, questionType: 'mcq', maxScore: 1, modelAnswer: '', explanation: '', options: ['', '', '', ''], correctIndex: 0 });
   const [editingQIndex, setEditingQIndex] = useState(-1);
   const [deletedQIds, setDeletedQIds] = useState([]);
@@ -536,7 +533,7 @@ export default function ContentManager() {
   // ─ إذا أدخل رابط يوتيوب فقط: يُرسل إلى content API مع مدة مطلوبة.
   const handleSaveVideo = async () => {
       if (!videoFile && !formData.url) {
-          return showAlert('error', 'يجب رفع ملف فيديو أو إدخال رابط يوتيوب على الأقل.');
+          return showAlert('error', '⚠️ يجب رفع ملف فيديو أو إدخال رابط يوتيوب على الأقل.');
       }
 
       // ── مسار Bunny TUS: رفع مباشر في الخلفية عبر قائمة الانتظار ─────
@@ -550,7 +547,7 @@ export default function ContentManager() {
               title: formData.title || videoFile.name,
               notifyStudents: formData.notifyStudents,
               onComplete: async () => {
-                  showAlert('success', 'تم رفع الفيديو بنجاح وسيكون متاحاً بعد اكتمال المعالجة.');
+                  showAlert('success', '✅ تم رفع الفيديو بنجاح وسيكون متاحاً بعد اكتمال المعالجة.');
                   await refreshView();
               },
               onError: (err) => {
@@ -560,7 +557,7 @@ export default function ContentManager() {
           // إغلاق النافذة فوراً — الرفع يستمر في الخلفية ويظهر في الودجت العائم
           setModalType(null);
           setVideoFile(null);
-          showAlert('success', 'بدأ رفع الفيديو في الخلفية، يمكنك إضافة فيديو آخر الآن.');
+          showAlert('success', '📤 بدأ رفع الفيديو في الخلفية، يمكنك إضافة فيديو آخر الآن.');
           return;
       }
 
@@ -570,10 +567,10 @@ export default function ContentManager() {
       const sVal = parseInt(formData.durSeconds || 0);
 
       if (hVal === 0 && mVal === 0 && sVal === 0) {
-          return showAlert('error', 'يرجى إدخال مدة الفيديو عند استخدام رابط يوتيوب.');
+          return showAlert('error', '⚠️ يرجى إدخال مدة الفيديو عند استخدام رابط يوتيوب.');
       }
       if (mVal > 59 || sVal > 59) {
-          return showAlert('error', 'الدقائق والثواني يجب ألا تتجاوز 59.');
+          return showAlert('error', '⚠️ الدقائق والثواني يجب ألا تتجاوز 59.');
       }
 
       const h = String(hVal).padStart(2, '0');
@@ -710,8 +707,9 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
       }
 
       if (type === 'exam_editor') {
+          setShowJsonImport(false); // لا يفتح مودال الاستيراد تلقائياً من جلسة سابقة
           if (data.id && data.attempts_count > 0) {
-              showAlert('error', 'لا يمكن تعديل هذا الامتحان لأنه تم حله من قبل طلاب مسبقاً.');
+              showAlert('error', '⛔ لا يمكن تعديل هذا الامتحان لأنه تم حله من قبل طلاب مسبقاً.');
               return; 
           }
 
@@ -733,6 +731,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                           randQ: fullExam.randomize_questions,
                           randO: fullExam.randomize_options,
                           allowRetake: fullExam.allow_retake || false,
+                          essayAutoReveal: fullExam.essay_auto_reveal || false,
                           startTime: formatDateForInput(fullExam.start_time),
                           endTime: formatDateForInput(fullExam.end_time),
                           // ✅ نحمّل القيمة الحقيقية من قاعدة البيانات بدل تصفيرها دائماً،
@@ -763,7 +762,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
               setExamForm({ 
     id: null, title: '', duration: 30, requiresName: true, randQ: true, randO: true, 
     startTime: '', endTime: '', questions: [], notifyStudents: false,
-    allowRetake: false 
+    allowRetake: false, essayAutoReveal: false
 });
           }
           setDeletedQIds([]); setEditingQIndex(-1); 
@@ -839,6 +838,21 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
       if (editingQIndex === i) resetCurrentQuestion();
   };
 
+  // 📥 استيراد أسئلة من JSON: الأسئلة بتتضاف للمحرر فقط (لا حفظ في السيرفر) — لازم «حفظ وإنهاء» بعدها
+  const handleJsonImport = (imported, importMode) => {
+      if (!imported || imported.length === 0) return;
+      if (importMode === 'replace') {
+          const removedIds = examForm.questions.filter(q => q.id).map(q => q.id);
+          if (removedIds.length) setDeletedQIds([...deletedQIds, ...removedIds]);
+          setExamForm({ ...examForm, questions: imported });
+      } else {
+          setExamForm({ ...examForm, questions: [...examForm.questions, ...imported] });
+      }
+      resetCurrentQuestion();
+      setShowJsonImport(false);
+      showAlert('success', `تم استيراد ${imported.length} سؤال — راجعهم ثم اضغط «حفظ وإنهاء» لتثبيتها`);
+  };
+
  const submitExam = async () => {
       if(!examForm.title || !examForm.startTime || !examForm.endTime || examForm.questions.length === 0) {
           return showAlert('error', 'البيانات ناقصة: يجب تحديد العنوان، وقت البدء والانتهاء، وإضافة أسئلة.');
@@ -847,7 +861,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
       const start = new Date(examForm.startTime);
       const end = new Date(examForm.endTime);
       if (end <= start) {
-          return showAlert('error', 'خطأ في التوقيت: وقت نهاية الامتحان يجب أن يكون بعد وقت البداية.');
+          return showAlert('error', '⚠️ خطأ في التوقيت: وقت نهاية الامتحان يجب أن يكون بعد وقت البداية.');
       }
       
       setLoading(true); 
@@ -869,7 +883,8 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                   questions: examForm.questions, 
                   deletedQuestionIds: deletedQIds,
                   notifyStudents: examForm.notifyStudents, 
-                  allow_retake: examForm.allowRetake
+                  allow_retake: examForm.allowRetake,
+                  essay_auto_reveal: examForm.essayAutoReveal
               })
           });
 
@@ -915,14 +930,11 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
         className="btn-secondary accent-btn" 
         onClick={() => router.push('/admin/teacher/advanced-copy')}
     >
-        <IcoZap /> مميزات متقدمة 
+        🚀 مميزات متقدمة 
     </button>
               {selectedChapter && <button className="btn-secondary edit" onClick={() => openModal('edit_chapter', selectedChapter)}>{Icons.edit} تعديل الفصل</button>}
               {selectedSubject && !selectedChapter && <button className="btn-secondary edit" onClick={() => openModal('edit_subject', selectedSubject)}>{Icons.edit} تعديل المادة</button>}
               {selectedCourse && !selectedSubject && <button className="btn-secondary edit" onClick={() => openModal('edit_course', selectedCourse)}>{Icons.edit} تعديل الكورس</button>}
-              {/* 💧 العلامة المائية للطلاب (فيديو + PDF) — على مستوى الكورس أو المادة */}
-              {selectedSubject && !selectedChapter && <button className="btn-secondary edit" onClick={() => setWatermarkTarget({ level: 'subject', id: selectedSubject.id, title: selectedSubject.title })}><IcoDroplet /> العلامة المائية</button>}
-              {selectedCourse && !selectedSubject && <button className="btn-secondary edit" onClick={() => setWatermarkTarget({ level: 'course', id: selectedCourse.id, title: selectedCourse.title })}><IcoDroplet /> العلامة المائية</button>}
               
               {/* Add/Back Buttons */}
               {!selectedCourse && <button className="btn-primary" onClick={() => openModal('add_course')}>{Icons.add} كورس جديد</button>}
@@ -952,7 +964,6 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                       {formatScheduledDeletionBadge(c.scheduled_deletion_at) && (
                           <small className="policy-badge danger-badge">{formatScheduledDeletionBadge(c.scheduled_deletion_at)}</small>
                       )}
-                      {c.watermark_settings && <small className="policy-badge"><IcoDroplet size="0.95em" /> علامة مائية مخصصة</small>}
                   </div>
               ))}
           </div>
@@ -983,7 +994,6 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                           {s.chapters?.length || 0} فصول
                           {formatAccessDurationBadge(s.access_duration_days ?? selectedCourse.access_duration_days) && ` • ${formatAccessDurationBadge(s.access_duration_days ?? selectedCourse.access_duration_days)}`}
                       </small>
-                      {s.watermark_settings && <small className="policy-badge"><IcoDroplet size="0.95em" /> علامة مائية مخصصة</small>}
                   </div>
               ))}
           </div>
@@ -994,7 +1004,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
           <div className="content-layout">
               <div className="panel">
                   <div className="panel-head">
-                      <h3><IcoFolder /> الفصول الدراسية</h3>
+                      <h3>📂 الفصول الدراسية</h3>
                       <button className="btn-small" onClick={() => openModal('add_chapter')}>{Icons.add} إضافة</button>
                   </div>
                   <div className="list-group">
@@ -1055,7 +1065,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
 
               <div className="panel">
                   <div className="panel-head">
-                      <h3><IcoFileText /> الامتحانات</h3>
+                      <h3>📝 الامتحانات</h3>
                       <button
                           className={`btn-small${!isPermAllowed('can_create_exam') ? ' is-locked' : ''}`}
                           title={!isPermAllowed('can_create_exam') ? PERMISSION_DENIED_MSG.can_create_exam : ''}
@@ -1072,7 +1082,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                               <div className="exam-icon">{Icons.exam}</div>
                               <div className="exam-info"><h4>{ex.title}</h4><span>{ex.duration_minutes} دقيقة</span></div>
                               <div className="exam-actions">
-                                  <button title="إحصائيات" onClick={() => router.push(`/admin/teacher/exam-stats/${ex.id}`)}><IcoBarChart size={18} /></button>
+                                  <button title="إحصائيات" onClick={() => router.push(`/admin/teacher/exam-stats/${ex.id}`)}>📊</button>
                                   <button
                                       title={!isPermAllowed('can_create_exam') ? PERMISSION_DENIED_MSG.can_create_exam : 'تعديل'}
                                       onClick={() => {
@@ -1090,7 +1100,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
               {/* 🗂️ الفلاش كاردس */}
               <div className="panel">
                   <div className="panel-head">
-                      <h3><IcoLayers /> الفلاش كاردس</h3>
+                      <h3>🗂️ الفلاش كاردس</h3>
                       <button
                           className={`btn-small${!isPermAllowed('can_manage_flashcards') ? ' is-locked' : ''}`}
                           title={!isPermAllowed('can_manage_flashcards') ? PERMISSION_DENIED_MSG.can_manage_flashcards : ''}
@@ -1104,7 +1114,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                       {(selectedSubject.flashcard_decks || []).map((deck, index) => (
                           <div key={deck.id} className={`exam-card-item draggable-item${deck.is_active === false ? ' deck-hidden' : ''}`} draggable onDragStart={(e) => onDragStart(e, index)} onDragEnter={(e) => onDragEnter(e, index)} onDragOver={onDragOver} onDragEnd={(e) => onDragEnd(e, 'flashcard_decks')}>
                               <div className="drag-handle-abs" onClick={e => e.stopPropagation()}>{Icons.drag}</div>
-                              <div className="exam-icon deck-icon"><IcoLayers size={24} /></div>
+                              <div className="exam-icon deck-icon">🗂️</div>
                               <div className="exam-info">
                                   <h4>{deck.title}</h4>
                                   <span>{deck.card_count} بطاقة{deck.is_active === false ? ' • مخفية' : ''}</span>
@@ -1138,7 +1148,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
           <div className="content-layout">
               <div className="panel">
                   <div className="panel-head">
-                      <h3><IcoFilm /> الفيديوهات</h3>
+                      <h3>🎬 الفيديوهات</h3>
                       <button
                           className={`btn-small${!isPermAllowed('can_upload_video') ? ' is-locked' : ''}`}
                           title={!isPermAllowed('can_upload_video') ? PERMISSION_DENIED_MSG.can_upload_video : ''}
@@ -1217,7 +1227,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
 
               <div className="panel">
                   <div className="panel-head">
-                      <h3><IcoFile /> الملفات</h3>
+                      <h3>📄 الملفات</h3>
                       <button
                           className={`btn-small${!isPermAllowed('can_upload_pdf') ? ' is-locked' : ''}`}
                           title={!isPermAllowed('can_upload_pdf') ? PERMISSION_DENIED_MSG.can_upload_pdf : ''}
@@ -1284,9 +1294,9 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                               >
                                   <option value="">بدون مجلد</option>
                                   {existingFolders.map(f => (
-                                      <option key={f} value={f}>{f}</option>
+                                      <option key={f} value={f}>📁 {f}</option>
                                   ))}
-                                  <option value="__new__">مجلد جديد...</option>
+                                  <option value="__new__">➕ مجلد جديد...</option>
                               </select>
                           )}
 
@@ -1368,14 +1378,14 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                   {activeUploadsCount > 0 && (
                       <div className="form-group" style={{marginTop: '8px', fontSize: '0.85em'}}>
                           <small style={{color: 'var(--gold)'}}>
-                              <IcoUpload /> لديك {activeUploadsCount} رفع فيديو جارٍ حالياً — تابعه من النافذة العائمة أسفل الشاشة.
+                              📤 لديك {activeUploadsCount} رفع فيديو جارٍ حالياً — تابعه من النافذة العائمة أسفل الشاشة.
                           </small>
                       </div>
                   )}
                   {/* مدة الفيديو: مطلوبة فقط عند استخدام رابط يوتيوب بدون ملف */}
                   {!videoFile && (
                   <div className="form-group" style={{ marginTop: '15px' }}>
-                      <label style={{ marginBottom: '10px', display: 'block', color: 'var(--gold)' }}><IcoClock /> مدة الفيديو (مطلوبة لرابط يوتيوب)</label>
+                      <label style={{ marginBottom: '10px', display: 'block', color: 'var(--gold)' }}>⏱️ مدة الفيديو (مطلوبة لرابط يوتيوب)</label>
                       <div className="duration-inputs-wrapper">
                           <div className="dur-col">
                               <input 
@@ -1506,7 +1516,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                   <div className="acts">
                       <button type="button" className="btn-cancel" onClick={() => setModalType(null)}>إلغاء</button>
                       <button type="submit" className="btn-primary" disabled={loading}>
-                          {loading ? 'جاري الرفع...' : 'رفع وحفظ'}
+                          {loading ? 'جاري الرفع... ⏳' : 'رفع وحفظ'}
                       </button>
                   </div>
               </form>
@@ -1528,15 +1538,12 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
           />
       )}
 
-      {/* 💧 Watermark Editor */}
-      {watermarkTarget && (
-          <WatermarkEditor
-              key={`${watermarkTarget.level}-${watermarkTarget.id}`}
-              level={watermarkTarget.level}
-              id={watermarkTarget.id}
-              title={watermarkTarget.title}
-              onSaved={() => refreshView()}
-              onClose={() => setWatermarkTarget(null)}
+      {/* 📥 استيراد أسئلة الامتحان من JSON */}
+      {modalType === 'exam_editor' && showJsonImport && (
+          <ExamJsonImport
+              existingCount={examForm.questions.length}
+              onImport={handleJsonImport}
+              onClose={() => setShowJsonImport(false)}
           />
       )}
 
@@ -1566,7 +1573,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                               </div>
 
                               <div style={{marginTop: '15px', borderTop: '1px solid var(--border)', paddingTop: '10px'}}>
-                                  <label className="field-label" style={{color:'var(--gold)'}}><IcoCalendar /> الصلاحية الزمنية (إجباري)</label>
+                                  <label className="field-label" style={{color:'var(--gold)'}}>📅 الصلاحية الزمنية (إجباري)</label>
                                   <label className="field-label" style={{fontSize: '0.8rem', marginTop:'5px'}}>يبدأ في:</label>
                                   <input 
                                       type="datetime-local" 
@@ -1599,6 +1606,26 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                                       </label>
                                   </div>
 
+                                  {/* ✅ لو فيه أسئلة مقالية في الامتحان: تفعيل الخيار ده يعني النتيجة
+                                        هتتنشر للطالب فوراً بعد التسليم، مع عرض الإجابة النموذجية للمراجعة
+                                        الذاتية، من غير انتظار تصحيح يدوي — ودرجة المقالي مش بتتحسب في
+                                        الإجمالي (زي وضع التدريب بالظبط). لو مش مفعّل: السلوك زي ما هو،
+                                        الامتحان بيفضل "بانتظار التصحيح" لحد ما المعلم يصحح يدوي. */}
+                                  <div className="toggle-row" style={{marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed var(--border)'}}>
+                                      <span style={{color: 'var(--gold)', fontSize: '0.85rem'}}>
+                                          إظهار الإجابة النموذجية تلقائياً للأسئلة المقالية (بدون تصحيح يدوي)
+                                      </span>
+                                      <label className="switch">
+                                          <input type="checkbox" checked={examForm.essayAutoReveal} onChange={e=>setExamForm({...examForm, essayAutoReveal: e.target.checked})} />
+                                          <span className="slider round"></span>
+                                      </label>
+                                  </div>
+                                  {examForm.essayAutoReveal && (
+                                      <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                                          ⚠️ درجة الأسئلة المقالية في هذا الامتحان لن تُحتسب في النتيجة النهائية — الطالب هيقارن إجابته بالنموذج بنفسه فور التسليم.
+                                      </p>
+                                  )}
+
                                   {/* ✅ يظهر التبديل عند الإنشاء والتعديل معاً — الإشعار سيُرسل عند حلول موعد بدء الامتحان (start_time)
                                         وليس عند لحظة الحفظ، سواء كان إنشاءً جديداً أو تعديلاً لموعد امتحان موجود */}
                                   <div className="toggle-row" style={{marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed var(--border)'}}>
@@ -1622,6 +1649,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                                   </div>
                               ))}
                               <button className="add-q-btn" onClick={() => { resetCurrentQuestion(); setShowExamSidebar(false); }}>{Icons.add} سؤال جديد</button>
+                              <button className="add-q-btn" style={{marginTop: '8px'}} onClick={() => { setShowJsonImport(true); setShowExamSidebar(false); }}>📥 استيراد من JSON</button>
                           </div>
                           <div className="sidebar-footer">
                               <button className="btn-save-exam" onClick={submitExam}>حفظ وإنهاء</button>
@@ -1651,7 +1679,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                                   {Icons.image} {currentQ.image ? 'تغيير الصورة' : 'إرفاق صورة'}
                                   <input type="file" hidden accept="image/*" onChange={handleImageUpload} disabled={uploadingImg} />
                               </label>
-                              {uploadingImg && <span style={{marginLeft: '10px', color: 'var(--gold)', fontSize: '0.9em', fontWeight: 'bold'}}>جاري رفع الصورة...</span>}
+                              {uploadingImg && <span style={{marginLeft: '10px', color: 'var(--gold)', fontSize: '0.9em', fontWeight: 'bold'}}>جاري رفع الصورة... ⏳</span>}
                               {currentQ.image && <img src={`/api/admin/file-proxy?type=exam_images&filename=${currentQ.image}`} alt="preview" />}
                           </div>
 
@@ -1730,7 +1758,7 @@ const fetchMediaViews = async (mediaId, mediaTitle, pageNum = 1) => {
                   </div>
 
                   {loadingViews ? (
-                      <div style={{textAlign: 'center', padding: '40px', color: 'var(--text-muted)'}}>جاري التحميل...</div>
+                      <div style={{textAlign: 'center', padding: '40px', color: 'var(--text-muted)'}}>جاري التحميل... ⏳</div>
                   ) : (
                       <>
                           <div style={{background: 'var(--bg-base)', padding: '15px', borderRadius: '10px', marginBottom: '20px', textAlign: 'center', border: '1px solid var(--border)'}}>
