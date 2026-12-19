@@ -17,9 +17,10 @@ export default async (req, res) => {
 
   if (userId) {
     try {
+      // 🪟 بنصفّر توكن الويندوز فقط — جلسة الموبايل تفضل شغالة
       await supabase
         .from('users')
-        .update({ jwt_token: null })
+        .update({ windows_jwt_token: null })
         .eq('id', userId);
 
       invalidateUserCaches(userId);

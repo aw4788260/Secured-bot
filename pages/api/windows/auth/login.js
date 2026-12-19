@@ -75,40 +75,57 @@ export default async (req, res) => {
       }).eq('id', user.id);
     }
 
-    // إدارة بصمة الجهاز (نفس منطق قفل الجهاز الواحد بالضبط، بغض النظر عن المنصة)
-    const { data: deviceData } = await supabase
+    // 🪟 إدارة بصمة الجهاز: الويندوز له عمود مستقل (windows_fingerprint) منفصل
+    // عن بصمة الموبايل (fingerprint) — كل حساب يقدر يبقى مربوط بجهاز موبايل واحد
+    // + جهاز ويندوز واحد في نفس الوقت، وكل منصة بتتحقق من عمودها فقط.
+    const { data: deviceData, error: deviceErr } = await supabase
       .from('devices')
-      .select('fingerprint')
+      .select('windows_fingerprint')
       .eq('user_id', user.id)
       .maybeSingle();
+    if (deviceErr) throw deviceErr;
 
     // 🪟 نفس sanitizeDeviceInfo المشترك، لكن نفرض platform: 'windows' بعدها
     // (الدالة الأصلية بتفترض ios/android بس حسب بادئة البصمة).
-    const cleanDeviceInfo = sanitizeDeviceInfo(deviceInfo, {
+    const cleanDeviceInfo = sanitizeDeviceInfo(deviceInfo && typeof deviceInfo === 'object' ? deviceInfo : { platform: 'windows' }, {
       fingerprint: deviceId,
       userAgent: req.headers['user-agent'],
     });
     if (cleanDeviceInfo) cleanDeviceInfo.platform = 'windows';
 
-    if (deviceData) {
-      if (deviceData.fingerprint !== deviceId) {
+    if (!deviceId || typeof deviceId !== 'string') {
+      return res.status(400).json({ success: false, message: 'بصمة الجهاز مطلوبة' });
+    }
+
+    if (deviceData && deviceData.windows_fingerprint) {
+      // بصمة ويندوز مسجلة مسبقاً: لازم تتطابق
+      if (deviceData.windows_fingerprint !== deviceId) {
         return res.status(403).json({
           success: false,
-          message: 'لا يمكن الدخول من هذا الجهاز. الحساب مرتبط بجهاز آخر.'
+          message: 'لا يمكن الدخول من هذا الجهاز. الحساب مرتبط بجهاز ويندوز آخر.'
         });
       }
+    } else if (deviceData) {
+      // فيه صف أجهزة (موبايل فقط) ولسه مفيش بصمة ويندوز: نسجلها لأول مرة
+      const { error: linkErr } = await supabase
+        .from('devices')
+        .update({ windows_fingerprint: deviceId })
+        .eq('user_id', user.id);
+      if (linkErr) throw linkErr;
     } else {
-      await supabase.from('devices').insert({
+      // أول جهاز للحساب (ويندوز أولاً): بنسجل بصمة الويندوز وبصمة الموبايل تفضل فاضية
+      const { error: insertErr } = await supabase.from('devices').insert({
         user_id: user.id,
-        fingerprint: deviceId
+        windows_fingerprint: deviceId
       });
+      if (insertErr) throw insertErr;
     }
 
     if (cleanDeviceInfo) {
       try {
         const { error: infoError } = await supabase
           .from('devices')
-          .update({ device_info: cleanDeviceInfo })
+          .update({ windows_device_info: cleanDeviceInfo })
           .eq('user_id', user.id);
         if (infoError) console.warn('⚠️ [Login Windows] تعذر حفظ device_info:', infoError.message);
       } catch (infoErr) {
@@ -127,9 +144,10 @@ export default async (req, res) => {
       { expiresIn: '365d' }
     );
 
+    // 🪟 توكن الويندوز في عمود مستقل: ما بيطردش جلسة الموبايل (والعكس)
     const { error: updateError } = await supabase
       .from('users')
-      .update({ jwt_token: token })
+      .update({ windows_jwt_token: token })
       .eq('id', user.id);
 
     if (updateError) throw updateError;
