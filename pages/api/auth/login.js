@@ -112,7 +112,7 @@ export default async (req, res) => {
       userAgent: req.headers['user-agent'],
     });
 
-    if (deviceData) {
+    if (deviceData && deviceData.fingerprint) {
       // إذا كان الجهاز مسجلاً مسبقاً، يجب أن يتطابق
       if (deviceData.fingerprint !== deviceId) {
         return res.status(403).json({ 
@@ -120,6 +120,14 @@ export default async (req, res) => {
           message: 'لا يمكن الدخول من هذا الجهاز. الحساب مرتبط بجهاز آخر.' 
         });
       }
+    } else if (deviceData) {
+      // 🪟 صف الأجهزة موجود (اتعمل من تسجيل دخول الويندوز) لكن بصمة الموبايل لسه فاضية:
+      //    نسجل بصمة الموبايل لأول مرة بدون ما نلمس بصمة الويندوز.
+      const { error: linkErr } = await supabase
+        .from('devices')
+        .update({ fingerprint: deviceId })
+        .eq('user_id', user.id);
+      if (linkErr) throw linkErr;
     } else {
       // تسجيل الجهاز لأول مرة (بدون device_info عمداً: لو العمود لسه مش متضاف
       // ما نكسرش قفل الجهاز - التفاصيل بتتحفظ في خطوة منفصلة تحت)
