@@ -54,7 +54,7 @@ export default async (req, res) => {
        // (created_at, is_admin, devices(fingerprint) مضافة لتسخين كاش المستخدم — لا تُرسل للتطبيق)
        const { data: user } = await supabase
           .from('users')
-          .select('id, first_name, username, phone, email, is_blocked, jwt_token, role, teacher_profile_id, created_at, is_admin, devices(fingerprint)')
+          .select('id, first_name, username, phone, email, is_blocked, jwt_token, windows_jwt_token, role, teacher_profile_id, created_at, is_admin, devices(fingerprint, windows_fingerprint)')
           .eq('id', userId)
           .single();
 
@@ -64,7 +64,7 @@ export default async (req, res) => {
        // 🪟 حسابات المدرس/المشرف مرفوضة على Windows من السيرفر كمان: نتعامل
        // معها هنا تماماً كأنها زائر (نفس مسار التوكن غير المطابق)، فلا تتسرّب
        // أي بيانات مكتبة أو صلاحيات.
-       if (user && !user.is_blocked && user.jwt_token === incomingToken &&
+       if (user && !user.is_blocked && user.windows_jwt_token === incomingToken &&
            user.role !== 'teacher' && user.role !== 'moderator') {
            
           // ✅ تحديث آخر ظهور وتوكن الإشعارات (FCM أو HMS) في عملية واحدة
