@@ -11,6 +11,8 @@ import {
 // ⚠️ كل الـ classes هنا بادئة بـ sc- عمداً (نفس سبب ac- في صفحة ألوان التطبيق): في
 // styles/globals.css قواعد عامة كانت بتكسر التخطيط. ولا نستخدم أي عنصر افتراضي
 // من المتصفح (checkbox / confirm / أزرار غير منسّقة).
+// ده يشمل الـ modifiers كمان: class اسمه overlay لوحده بياخد position:absolute من
+// globals.css وبيغطي الصفحة، فنكتبه sc-err--overlay.
 
 // ─── Icons ──────────────────────────────────────────────
 const ShieldIcon = () => (<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>);
@@ -58,14 +60,14 @@ function UserError({ check }) {
   const e = check.error;
   if (e.kind === 'none') {
     return (
-      <div className="sc-err none">
+      <div className="sc-err sc-err--none">
         <div className="sc-err-head"><span className="sc-err-label">اللي بيظهر للمستخدم</span></div>
         <div className="sc-err-msg">{e.message}</div>
       </div>
     );
   }
   return (
-    <div className={`sc-err ${e.kind}`}>
+    <div className={`sc-err sc-err--${e.kind}`}>
       <div className="sc-err-head">
         <span className="sc-err-label">اللي بيظهر للمستخدم</span>
         {e.code && <span className="sc-code" dir="ltr">{e.code}</span>}
@@ -509,10 +511,10 @@ export default function SuperSecurityChecks() {
 
         /* user error box */
         .sc-err { padding: 12px 14px; border-radius: 14px; background: var(--bg-base); border: 1px solid var(--border); border-inline-start: 4px solid var(--gold); }
-        .sc-err.none { border-inline-start-color: var(--border); }
+        .sc-err--none { border-inline-start-color: var(--border); }
         .sc-err-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
         .sc-err-label { font-size: 0.74rem; font-weight: 800; color: var(--gold); }
-        .sc-err.none .sc-err-label { color: var(--text-muted); }
+        .sc-err--none .sc-err-label { color: var(--text-muted); }
         .sc-code { padding: 3px 12px; border-radius: 8px; font-family: monospace; font-size: 0.95rem; font-weight: 800; letter-spacing: 1px; color: #111; background: var(--gold); }
         .sc-err-title { font-size: 0.9rem; font-weight: 800; color: var(--text-primary); margin-bottom: 3px; }
         .sc-err-msg { font-size: 0.86rem; line-height: 1.8; color: var(--text-primary); }
