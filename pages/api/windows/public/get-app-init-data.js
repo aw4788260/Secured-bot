@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { isAccessRowActive } from '../../../../lib/access/accessExpiryHelper'; // ⏳ فحص انتهاء صلاحية الوصول
 import { warmFromInit, getInvalidationSeq } from '../../../../lib/access/accessCache'; // 🗄️ تسخين كاش المستخدم/الاشتراكات
 import { getSettings } from '../../../../lib/cache/appSettingsCache'; // ⚙️ كاش الإعدادات
-import { isWindowsAppRequest } from '../../../../lib/auth/authHelperWindows'; // 🪟 x-app-secret + x-platform فقط
+import { isWindowsAppRequest, softWindowsUserId } from '../../../../lib/auth/authHelperWindows'; // 🪟 x-app-secret + x-platform فقط
 
 export default async (req, res) => {
   
@@ -29,18 +29,10 @@ export default async (req, res) => {
   let userId = null;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.split(' ')[1];
-      try {
-          const decoded = jwt.verify(token, process.env.JWT_SECRET);
-           
-          // تحقق أمني بسيط: يجب أن يطابق الجهاز المسجل في التوكن الجهاز المرسل في الهيدر
-          if (decoded.deviceId === deviceIdHeader) {
-              userId = decoded.userId;
-          }
-      } catch (e) {
-          // توكن غير صالح أو منتهي -> نعتبره زائر ونكمل
-          console.log("Init Data: Invalid/Expired Token or Guest Access");
-      }
+      // 🔒 التوكن مبقاش فيه deviceId: المطابقة بتتم ضد بصمة الجهاز في الداتابيز.
+      // توكن غير صالح/منتهي أو جهاز مختلف -> null -> نعتبره زائر ونكمل.
+      userId = await softWindowsUserId(req);
+      if (!userId) console.log("Init Data: Invalid/Expired Token, Device Mismatch or Guest Access");
   }
 
   try {
