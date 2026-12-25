@@ -2,7 +2,7 @@ import { supabase } from '../../../../lib/core/supabaseClient';
 import jwt from 'jsonwebtoken';
 import { isAccessRowActive } from '../../../../lib/access/accessExpiryHelper';
 import { getAccessRows } from '../../../../lib/access/accessCache';
-import { isWindowsAppRequest } from '../../../../lib/auth/authHelperWindows'; // 🪟 x-app-secret + x-platform فقط
+import { isWindowsAppRequest, softWindowsUserId } from '../../../../lib/auth/authHelperWindows'; // 🪟 x-app-secret + x-platform فقط
 
 export default async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ message: 'Method Not Allowed' });
@@ -18,15 +18,8 @@ export default async (req, res) => {
   let userId = null;
   const authHeader = req.headers['authorization'];
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.split(' ')[1];
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (decoded.deviceId === req.headers['x-device-id']) {
-        userId = decoded.userId;
-      }
-    } catch (e) {
-      // توكن غير صالح = زائر
-    }
+    // 🔒 المطابقة ضد بصمة الجهاز في الداتابيز (التوكن مفيهوش deviceId). غير صالح = زائر.
+    userId = await softWindowsUserId(req);
   }
 
   try {
