@@ -75,12 +75,12 @@ export default async (req, res) => {
       }).eq('id', user.id);
     }
 
-    // 🪟 إدارة بصمة الجهاز: الويندوز له عمود مستقل (windows_fingerprint) منفصل
-    // عن بصمة الموبايل (fingerprint) — كل حساب يقدر يبقى مربوط بجهاز موبايل واحد
-    // + جهاز ويندوز واحد في نفس الوقت، وكل منصة بتتحقق من عمودها فقط.
+    // 🔒 قفل جهاز واحد للحساب كله (موبايل أو ويندوز، أيهما سبق). أول جهاز
+    // يسجل دخول (موبايل أو ويندوز) هو اللي بيتربط بالحساب؛ أي جهاز تاني
+    // مختلف - حتى لو منصة مختلفة - بيترفض.
     const { data: deviceData, error: deviceErr } = await supabase
       .from('devices')
-      .select('windows_fingerprint')
+      .select('fingerprint, windows_fingerprint')
       .eq('user_id', user.id)
       .maybeSingle();
     if (deviceErr) throw deviceErr;
@@ -97,16 +97,18 @@ export default async (req, res) => {
       return res.status(400).json({ success: false, message: 'بصمة الجهاز مطلوبة' });
     }
 
+    const DEVICE_LOCK_MESSAGE = 'لا يمكن تسجيل الدخول من هذا الجهاز. الحساب مرتبط بجهاز آخر.';
+
     if (deviceData && deviceData.windows_fingerprint) {
       // بصمة ويندوز مسجلة مسبقاً: لازم تتطابق
       if (deviceData.windows_fingerprint !== deviceId) {
-        return res.status(403).json({
-          success: false,
-          message: 'لا يمكن الدخول من هذا الجهاز. الحساب مرتبط بجهاز ويندوز آخر.'
-        });
+        return res.status(403).json({ success: false, message: DEVICE_LOCK_MESSAGE });
       }
+    } else if (deviceData && deviceData.fingerprint) {
+      // 🔒 الحساب مربوط بالفعل بجهاز موبايل - نرفض تسجيل دخول الويندوز من جهاز مختلف
+      return res.status(403).json({ success: false, message: DEVICE_LOCK_MESSAGE });
     } else if (deviceData) {
-      // فيه صف أجهزة (موبايل فقط) ولسه مفيش بصمة ويندوز: نسجلها لأول مرة
+      // فيه صف أجهزة (فاضي من الاتنين، مثلاً بعد تصفير إداري): نسجل بصمة الويندوز لأول مرة
       const { error: linkErr } = await supabase
         .from('devices')
         .update({ windows_fingerprint: deviceId })
