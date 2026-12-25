@@ -138,9 +138,9 @@ export default async (req, res) => {
     // لا حسابات مدرس على Windows، فلا حاجة لمنطق صورة المدرس هنا خالص.
     const token = jwt.sign(
       {
-        userId: user.id,
-        username: user.username,
-        deviceId: deviceId
+        // 🔒 مفيش deviceId ولا username هنا: الـ JWT مش مشفّر وأي حد معاه
+        // التوكن يقدر يقرا اللي جواه. ربط الجهاز بيتم من الداتابيز (windows_fingerprint).
+        userId: user.id
       },
       process.env.JWT_SECRET,
       { expiresIn: '365d' }
