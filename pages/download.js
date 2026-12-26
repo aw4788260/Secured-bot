@@ -11,7 +11,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { getAppVersionRow } from '../lib/cache/appVersionCache';
 import { BASE_URL } from '../lib/core/config';
-import { WINDOWS_DOWNLOAD_PATH, isValidWindowsPath } from '../lib/media/bunnyStorage';
+import { WINDOWS_DOWNLOAD_PATH, resolveWindowsRelease, formatFileSize } from '../lib/media/windowsRelease';
 
 // ─── Icons ──────────────────────────────────────────────
 const PlayIcon = () => (<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3.2v17.6c0 .8.9 1.3 1.6.9l14-8.8c.6-.4.6-1.3 0-1.7L6.6 2.3C5.9 1.9 5 2.4 5 3.2z" /></svg>);
@@ -105,15 +105,16 @@ export async function getServerSideProps({ res }) {
       try {
         const { data, error } = await getAppVersionRow(key); // 🗄️ نفس كاش check-version
         if (error || !data) return [key, null];
-        // الويندوز: لو الملف مرفوع على Bunny نستخدم الرابط الثابت (بيتحوّل لرابط موقّع)، وإلا رابط الأدمن زي باقي المنصات
-        const filePath = key === 'windows' && isValidWindowsPath(data.file_path) ? data.file_path : null;
-        const url = filePath ? WINDOWS_DOWNLOAD_PATH : toWebUrl(key, data.store_url);
+        // الويندوز: لو الملف موجود فعلاً على الـ VPS (storage/windows) نستخدم الرابط الثابت، وإلا رابط الأدمن زي باقي المنصات
+        const release = key === 'windows' ? resolveWindowsRelease(data.file_path) : null;
+        const url = release ? WINDOWS_DOWNLOAD_PATH : toWebUrl(key, data.store_url);
         // بنبعت للمتصفح الحقول العامة بس (مفيش min_version / force_update / message)
         return [key, {
           url,
           version: isRealVersion(data.latest_version) ? String(data.latest_version).trim() : null,
           updatedAt: formatDate(data.updated_at),
-          fileKind: key === 'windows' ? windowsFileKind(filePath || url) : null,
+          fileKind: key === 'windows' ? windowsFileKind(release ? release.name : url) : null,
+          size: release ? formatFileSize(release.size) : null,
         }];
       } catch (_) {
         return [key, null];
@@ -236,6 +237,7 @@ export default function DownloadPage({ links }) {
                 <div className="card-meta">
                   {available && info.version && <span className="ver-pill">الإصدار {info.version}</span>}
                   {available && info.updatedAt && <span className="upd-text">آخر تحديث: {info.updatedAt}</span>}
+                  {available && info.size && <span className="upd-text">الحجم: <bdi dir="ltr">{info.size}</bdi></span>}
                   {!available && <span className="upd-text">غير متاح حالياً</span>}
                 </div>
 
