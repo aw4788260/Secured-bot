@@ -1,7 +1,7 @@
 // pages/download.js
 // ------------------------------------------------------------------
 // 📲 صفحة تعريف + تحميل التطبيق (عامة) — /download
-// الترتيب: مقدمة ← مميزات التطبيق ← قسم التحميل (في الآخر).
+// الترتيب: مقدمة (لوجو + عنوان) ← مميزات التطبيق ← قسم التحميل (في الآخر).
 // الروابط بتتسحب من جدول app_versions (نفس حقل «رابط المتجر / رابط التحميل»
 // اللي بيتعدّل من لوحة السوبر أدمن → الإعدادات → إصدارات التطبيق)،
 // فأي تعديل هناك بيظهر هنا تلقائياً بدون أي تعديل في الكود.
@@ -28,7 +28,6 @@ const WindowsIcon = () => (<BrandSvg><path d="M2 3.6l8.8-1.2v8.6H2zM12 2.25L22 .
 const DownloadIcon = () => (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>);
 const SunIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>);
 const MoonIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>);
-const ArrowDownIcon = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><polyline points="19 12 12 19 5 12" /></svg>);
 const InfoIcon = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>);
 
 const ICONS = {
@@ -181,12 +180,6 @@ export default function DownloadPage({ links }) {
     return null;
   }, [detected, links]);
 
-  const recommended = useMemo(() => {
-    if (!recommendedKey) return null;
-    const meta = PLATFORMS.find((p) => p.key === recommendedKey);
-    return meta ? { ...meta, info: links[recommendedKey] } : null;
-  }, [recommendedKey, links]);
-
   const anyAvailable = PLATFORMS.some((p) => links?.[p.key]?.url);
   const win = links?.windows;
   const pageUrl = `${BASE_URL}/download`;
@@ -218,17 +211,6 @@ export default function DownloadPage({ links }) {
           <img src={medaadLogo.src} alt="مداد" className="brand-logo" />
           <h1>تطبيق مداد</h1>
           <p className="hero-sub">كل ما تحتاجه للمذاكرة في مكان واحد: محاضرات، ملفات، امتحانات وبطاقات مراجعة، على موبايلك وكمبيوترك.</p>
-
-          <div className="hero-actions">
-            {recommended ? (
-              <a className="btn btn-primary" href={recommended.info.url} target="_blank" rel="noopener noreferrer">
-                <DownloadIcon /> {recommended.cta}
-              </a>
-            ) : (
-              <a className="btn btn-primary" href="#download"><ArrowDownIcon /> حمّل التطبيق</a>
-            )}
-            <a className="btn btn-ghost" href="#features">مميزات التطبيق</a>
-          </div>
 
           <ul className="hero-platforms" aria-label="المنصات المتاحة">
             {PLATFORMS.map(({ key, title, Icon }) => (
@@ -390,10 +372,9 @@ export default function DownloadPage({ links }) {
         /* ── المقدمة ── */
         .hero { text-align: center; padding: 24px 0 8px; animation: dl-fade 0.7s ease forwards; }
         @keyframes dl-fade { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-        .brand-logo { display: block; margin: 0 auto 22px; max-height: 92px; width: auto; object-fit: contain; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.12)); }
+        .brand-logo { display: block; margin: 0 auto 26px; max-height: 140px; max-width: 80%; width: auto; object-fit: contain; filter: drop-shadow(0 8px 15px rgba(0,0,0,0.12)); }
         .hero h1 { font-size: 2.8rem; font-weight: 800; margin: 0 0 14px; line-height: 1.3; }
         .hero-sub { max-width: 620px; margin: 0 auto; color: var(--text-secondary); font-size: 1.12rem; line-height: 1.9; }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
         .hero-platforms { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; color: var(--text-secondary); font-size: 0.92rem; font-weight: 600; }
         .hero-platforms li { display: inline-flex; align-items: center; gap: 8px; }
         .hp-icon { display: inline-flex; color: var(--text-muted); }
@@ -408,8 +389,6 @@ export default function DownloadPage({ links }) {
         }
         .btn-primary { background: var(--gold); color: var(--btn-text); }
         .btn-primary:hover { background: var(--gold-hover); transform: translateY(-1px); }
-        .btn-ghost { background: transparent; color: var(--text-primary); border-color: var(--border); }
-        .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
         .btn-disabled { background: var(--bg-elevated); color: var(--text-muted); border: 1px dashed var(--border); cursor: not-allowed; }
         .btn:focus-visible, .theme-toggle-btn:focus-visible, .footer-links a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
@@ -517,8 +496,7 @@ export default function DownloadPage({ links }) {
         @media (max-width: 480px) {
           .dl-grid { grid-template-columns: 1fr; }
           .btn { width: 100%; }
-          .hero-actions { flex-direction: column; }
-        }
+          }
         @media (prefers-reduced-motion: reduce) {
           .bg-shape, .hero { animation: none; }
           .dl-card, .btn, .theme-toggle-btn, .feat-card { transition: none; }
