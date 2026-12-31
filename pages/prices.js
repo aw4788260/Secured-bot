@@ -8,15 +8,117 @@ import medaadLogo from '../styles/medaad-logo.png';
 
 const fmtPrice = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-function SelectField({ id, step, title, placeholder, value, onChange, children }) {
+// قائمة منسدلة مخصصة (بديل <select> الافتراضي للمتصفح) — تدعم الكيبورد وقارئ الشاشة واللمس.
+function CustomSelect({ id, step, title, placeholder, value, options, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [dropUp, setDropUp] = useState(false);
+  const wrapRef = useRef(null);
+  const btnRef = useRef(null);
+  const listRef = useRef(null);
+
+  const selectedIdx = options.findIndex((o) => o.value === value);
+  const selected = selectedIdx >= 0 ? options[selectedIdx] : null;
+  const optId = (i) => `${id}-opt-${i}`;
+
+  const openList = () => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      setDropUp(below < 280 && rect.top > below); // لو المساحة تحت ضيقة نفتح القائمة لفوق
+    }
+    setActive(selectedIdx >= 0 ? selectedIdx : 0);
+    setOpen(true);
+  };
+
+  const choose = (i) => {
+    if (i < 0 || i >= options.length) return;
+    onChange(options[i].value);
+    setOpen(false);
+    btnRef.current?.focus();
+  };
+
+  // إغلاق عند الضغط خارج القائمة
+  useEffect(() => {
+    if (!open) return undefined;
+    const onOutside = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('touchstart', onOutside);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('touchstart', onOutside);
+    };
+  }, [open]);
+
+  // إبقاء العنصر النشط ظاهراً داخل القائمة (تمرير داخلي فقط بدون تحريك الصفحة)
+  useEffect(() => {
+    if (!open || active < 0) return;
+    const list = listRef.current;
+    const el = list?.children[active];
+    if (!el) return;
+    if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop;
+    else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
+  }, [open, active]);
+
+  const onKeyDown = (e) => {
+    if (!open) {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); openList(); }
+      return;
+    }
+    switch (e.key) {
+      case 'ArrowDown': e.preventDefault(); setActive((a) => Math.min(a + 1, options.length - 1)); break;
+      case 'ArrowUp': e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); break;
+      case 'Home': e.preventDefault(); setActive(0); break;
+      case 'End': e.preventDefault(); setActive(options.length - 1); break;
+      case 'Enter':
+      case ' ': e.preventDefault(); choose(active); break;
+      case 'Escape': e.preventDefault(); setOpen(false); break;
+      case 'Tab': setOpen(false); break;
+      default: break;
+    }
+  };
+
   return (
     <div className="pr-field">
-      <label className="pr-group-title" htmlFor={id}><span className="pr-step">{step}</span>{title}</label>
-      <div className="pr-select-wrap">
-        <select id={id} className="pr-select" value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{placeholder}</option>
-          {children}
-        </select>
+      <span className="pr-group-title" id={`${id}-label`}><span className="pr-step">{step}</span>{title}</span>
+      <div className={`pr-dd ${open ? 'open' : ''} ${dropUp ? 'up' : ''}`} ref={wrapRef}>
+        <button
+          type="button"
+          id={id}
+          ref={btnRef}
+          className={`pr-dd-btn ${selected ? 'has-value' : ''}`}
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={`${id}-list`}
+          aria-labelledby={`${id}-label ${id}`}
+          aria-activedescendant={open && active >= 0 ? optId(active) : undefined}
+          onClick={() => (open ? setOpen(false) : openList())}
+          onKeyDown={onKeyDown}
+        >
+          <span className="pr-dd-text">{selected ? selected.label : placeholder}</span>
+          <span className="pr-dd-chevron" aria-hidden="true" />
+        </button>
+
+        {open && (
+          <ul className="pr-dd-list" id={`${id}-list`} role="listbox" aria-labelledby={`${id}-label`} ref={listRef}>
+            {options.map((o, i) => (
+              <li
+                key={o.value}
+                id={optId(i)}
+                role="option"
+                aria-selected={i === selectedIdx}
+                className={`pr-dd-opt ${i === active ? 'active' : ''} ${i === selectedIdx ? 'sel' : ''}`}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseMove={() => setActive(i)}
+                onClick={() => choose(i)}
+              >
+                <span>{o.label}</span>
+                {i === selectedIdx && <span className="pr-dd-check" aria-hidden="true">✓</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -100,17 +202,23 @@ export default function PricesPage() {
         {!state.loading && !state.error && state.enabled && options && (
           <>
             <div className="pr-card pr-form">
-              <SelectField id="pr-courses" step="1" title="اجمالي عدد الكورسات المرفوعة ع المنصة" placeholder="اختر عدد الكورسات" value={courses} onChange={pick(setCourses)}>
-                {options.courseCounts.map((n) => <option key={n} value={String(n)}>{n}</option>)}
-              </SelectField>
+              <CustomSelect
+                id="pr-courses" step="1" title="اجمالي عدد الكورسات المرفوعة ع المنصة" placeholder="اختر عدد الكورسات"
+                value={courses} onChange={pick(setCourses)}
+                options={options.courseCounts.map((n) => ({ value: String(n), label: String(n) }))}
+              />
 
-              <SelectField id="pr-students" step="2" title="باقة عدد الطلاب" placeholder="اختر باقة الطلاب" value={studentId} onChange={pick(setStudentId)}>
-                {options.studentTiers.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-              </SelectField>
+              <CustomSelect
+                id="pr-students" step="2" title="باقة عدد الطلاب" placeholder="اختر باقة الطلاب"
+                value={studentId} onChange={pick(setStudentId)}
+                options={options.studentTiers.map((t) => ({ value: t.id, label: t.label }))}
+              />
 
-              <SelectField id="pr-hours" step="3" title="باقة ساعات الكورس" placeholder="اختر باقة الساعات" value={hoursId} onChange={pick(setHoursId)}>
-                {options.hoursOptions.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
-              </SelectField>
+              <CustomSelect
+                id="pr-hours" step="3" title="باقة ساعات الكورس" placeholder="اختر باقة الساعات"
+                value={hoursId} onChange={pick(setHoursId)}
+                options={options.hoursOptions.map((h) => ({ value: h.id, label: h.label }))}
+              />
 
               <button type="button" className="pr-submit" onClick={showPrice} disabled={!allChosen || quote.status === 'loading'}>
                 {quote.status === 'loading' ? 'جاري جلب السعر...' : 'عرض السعر'}
@@ -166,12 +274,24 @@ export default function PricesPage() {
         .pr-group-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.05rem; font-weight: 800; color: #f1f1f1; }
         .pr-step { width: 26px; height: 26px; border-radius: 50%; background: rgba(220,167,66,.15); border: 1px solid rgba(220,167,66,.5); color: #dca742; display: inline-flex; align-items: center; justify-content: center; font-size: .85rem; }
 
-        .pr-select-wrap { position: relative; }
-        .pr-select-wrap::after { content: ''; position: absolute; left: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-left: 2px solid #dca742; border-bottom: 2px solid #dca742; transform: rotate(-45deg); pointer-events: none; }
-        .pr-select { width: 100%; appearance: none; -webkit-appearance: none; font-family: inherit; background: #1a1a1a; color: #f1f1f1; border: 1px solid #333; border-radius: 12px; padding: 12px 16px 12px 42px; font-size: 1rem; font-weight: 700; min-height: 48px; cursor: pointer; transition: border-color .2s; }
-        .pr-select:hover { border-color: #dca742; }
-        .pr-select:focus-visible, .pr-submit:focus-visible, .pr-cta:focus-visible { outline: 2px solid #dca742; outline-offset: 2px; }
-        .pr-select option { background: #1a1a1a; color: #f1f1f1; }
+        .pr-dd { position: relative; }
+        .pr-dd-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; font-family: inherit; background: #1a1a1a; color: #8a8a8a; border: 1px solid #333; border-radius: 12px; padding: 12px 16px; font-size: 1rem; font-weight: 700; min-height: 48px; cursor: pointer; transition: border-color .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+        .pr-dd-btn.has-value { color: #f1f1f1; }
+        .pr-dd-btn:hover, .pr-dd.open .pr-dd-btn { border-color: #dca742; }
+        .pr-dd.open .pr-dd-btn { box-shadow: 0 0 0 3px rgba(220,167,66,.15); }
+        .pr-dd-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pr-dd-chevron { flex: none; width: 8px; height: 8px; border-left: 2px solid #dca742; border-bottom: 2px solid #dca742; transform: rotate(-45deg) translateY(-2px); transition: transform .2s; }
+        .pr-dd.open .pr-dd-chevron { transform: rotate(135deg) translateY(-2px); }
+        .pr-dd-list { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; left: 0; margin: 0; padding: 6px; list-style: none; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #161616; border: 1px solid #dca742; border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.6); animation: pr-dd-in .14s ease-out; scrollbar-width: thin; scrollbar-color: #4a3b14 transparent; }
+        .pr-dd.up .pr-dd-list { top: auto; bottom: calc(100% + 6px); }
+        .pr-dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 9px; color: #e5e5e5; font-size: 1rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .pr-dd-opt.active { background: rgba(220,167,66,.14); }
+        .pr-dd-opt.sel { color: #dca742; }
+        .pr-dd-check { color: #dca742; font-weight: 900; }
+        @keyframes pr-dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+        .pr-dd.up .pr-dd-list { animation-name: pr-dd-in-up; }
+        @keyframes pr-dd-in-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .pr-dd-btn:focus-visible, .pr-submit:focus-visible, .pr-cta:focus-visible { outline: 2px solid #dca742; outline-offset: 2px; }
 
         .pr-submit { font-family: inherit; margin-top: 4px; background: linear-gradient(180deg, #fceebb 0%, #dca742 100%); color: #111; border: none; border-radius: 12px; padding: 14px 20px; font-size: 1.1rem; font-weight: 900; cursor: pointer; min-height: 50px; transition: opacity .2s, transform .1s; }
         .pr-submit:active:not(:disabled) { transform: scale(.98); }
