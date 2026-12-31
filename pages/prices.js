@@ -6,6 +6,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
 import medaadLogo from '../styles/medaad-logo.png';
 
+// اختيار "غير ذلك" موجود دايماً آخر كل قائمة، ولو اتختار يتعرض للمدرس التواصل مع الدعم الفني.
+const OTHER = '__other__';
+const OTHER_OPTION = { value: OTHER, label: 'غير ذلك', other: true };
+
 const fmtPrice = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 // قائمة منسدلة مخصصة (بديل <select> الافتراضي للمتصفح) — تدعم الكيبورد وقارئ الشاشة واللمس.
@@ -108,7 +112,7 @@ function CustomSelect({ id, step, title, placeholder, value, options, onChange }
                 id={optId(i)}
                 role="option"
                 aria-selected={i === selectedIdx}
-                className={`pr-dd-opt ${i === active ? 'active' : ''} ${i === selectedIdx ? 'sel' : ''}`}
+                className={`pr-dd-opt ${i === active ? 'active' : ''} ${i === selectedIdx ? 'sel' : ''} ${o.other ? 'other' : ''}`}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={() => setActive(i)}
                 onClick={() => choose(i)}
@@ -125,7 +129,7 @@ function CustomSelect({ id, step, title, placeholder, value, options, onChange }
 }
 
 export default function PricesPage() {
-  const [state, setState] = useState({ loading: true, error: '', enabled: true, options: null });
+  const [state, setState] = useState({ loading: true, error: '', enabled: true, options: null, contactUrl: '' });
   const [courses, setCourses] = useState('');
   const [studentId, setStudentId] = useState('');
   const [hoursId, setHoursId] = useState('');
@@ -140,7 +144,7 @@ export default function PricesPage() {
         const data = await res.json();
         if (cancelled) return;
         if (!res.ok || !data.success) throw new Error(data.error || 'failed');
-        setState({ loading: false, error: '', enabled: data.enabled !== false, options: data.options || null });
+        setState({ loading: false, error: '', enabled: data.enabled !== false, options: data.options || null, contactUrl: data.contactUrl || '' });
       } catch (_) {
         if (!cancelled) setState((p) => ({ ...p, loading: false, error: 'تعذر تحميل الخيارات حالياً، حاول مرة أخرى بعد قليل.' }));
       }
@@ -156,9 +160,11 @@ export default function PricesPage() {
   const pick = (setter) => (v) => { setter(v); resetQuote(); };
 
   const allChosen = !!(courses && studentId && hoursId);
+  const hasOther = [courses, studentId, hoursId].includes(OTHER);
+  const canQuote = allChosen && !hasOther;
 
   const showPrice = async () => {
-    if (!allChosen || quote.status === 'loading') return;
+    if (!canQuote || quote.status === 'loading') return;
     const myReq = ++reqId.current;
     setQuote({ status: 'loading', data: null, error: '' });
     try {
@@ -205,35 +211,44 @@ export default function PricesPage() {
               <CustomSelect
                 id="pr-courses" step="1" title="اجمالي عدد الكورسات المرفوعة ع المنصة" placeholder="اختر عدد الكورسات"
                 value={courses} onChange={pick(setCourses)}
-                options={options.courseCounts.map((n) => ({ value: String(n), label: String(n) }))}
+                options={[...options.courseCounts.map((n) => ({ value: String(n), label: String(n) })), OTHER_OPTION]}
               />
 
               <CustomSelect
                 id="pr-students" step="2" title="باقة عدد الطلاب" placeholder="اختر باقة الطلاب"
                 value={studentId} onChange={pick(setStudentId)}
-                options={options.studentTiers.map((t) => ({ value: t.id, label: t.label }))}
+                options={[...options.studentTiers.map((t) => ({ value: t.id, label: t.label })), OTHER_OPTION]}
               />
 
               <CustomSelect
                 id="pr-hours" step="3" title="باقة ساعات الكورس" placeholder="اختر باقة الساعات"
                 value={hoursId} onChange={pick(setHoursId)}
-                options={options.hoursOptions.map((h) => ({ value: h.id, label: h.label }))}
+                options={[...options.hoursOptions.map((h) => ({ value: h.id, label: h.label })), OTHER_OPTION]}
               />
 
-              <button type="button" className="pr-submit" onClick={showPrice} disabled={!allChosen || quote.status === 'loading'}>
+              <button type="button" className="pr-submit" onClick={showPrice} disabled={!canQuote || quote.status === 'loading'}>
                 {quote.status === 'loading' ? 'جاري جلب السعر...' : 'عرض السعر'}
               </button>
             </div>
 
             {/* ── النتيجة ── */}
             <div aria-live="polite">
-              {quote.status === 'error' && <div className="pr-card pr-center pr-err" role="alert">{quote.error}</div>}
+              {hasOther && (
+                <div className="pr-card pr-center pr-support">
+                  <p className="pr-support-text">اختيارك «غير ذلك» يحتاج دراسة خاصة لحالتك. تواصل مع الدعم الفني وسنساعدك في تحديد الباقة المناسبة.</p>
+                  {state.contactUrl && (
+                    <a className="pr-support-btn" href={state.contactUrl} target="_blank" rel="noopener noreferrer">تواصل مع الدعم الفني</a>
+                  )}
+                </div>
+              )}
 
-              {quote.status === 'done' && q && !q.enabled && (
+              {!hasOther && quote.status === 'error' && <div className="pr-card pr-center pr-err" role="alert">{quote.error}</div>}
+
+              {!hasOther && quote.status === 'done' && q && !q.enabled && (
                 <div className="pr-card pr-center">صفحة الأسعار غير متاحة حالياً. تواصل معنا لمعرفة التفاصيل.</div>
               )}
 
-              {quote.status === 'done' && q && q.enabled && (
+              {!hasOther && quote.status === 'done' && q && q.enabled && (
                 <div className={`pr-card pr-result ${q.available ? 'ready' : ''}`}>
                   {q.available ? (
                     <>
@@ -284,6 +299,8 @@ export default function PricesPage() {
         .pr-dd-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 9px; color: #e5e5e5; font-size: 1rem; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
         .pr-dd-opt.active { background: rgba(220,167,66,.14); }
         .pr-dd-opt.sel { color: #dca742; }
+        .pr-dd-opt.other { margin-top: 6px; border-top: 1px solid #2c2c2c; border-radius: 0 0 9px 9px; color: #b5b5b5; }
+        .pr-dd-opt.other.sel { color: #dca742; }
         .pr-dd-check { color: #dca742; font-weight: 900; }
         @keyframes pr-dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
         .pr-dd.up .pr-dd-list { animation-name: pr-dd-in-up; }
@@ -300,6 +317,10 @@ export default function PricesPage() {
         .pr-price { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 10px; color: #dca742; font-size: 3.4rem; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
         .pr-price small { font-size: 1rem; color: #b5b5b5; font-weight: 700; }
         .pr-scope { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(220,167,66,.25); color: #e5e5e5; font-size: 1rem; font-weight: 700; line-height: 1.8; }
+        .pr-support { border: 1px solid rgba(220,167,66,.45); }
+        .pr-support-text { margin: 0; color: #e5e5e5; font-size: 1rem; font-weight: 700; line-height: 1.9; }
+        .pr-support-btn { display: inline-block; margin-top: 14px; background: linear-gradient(180deg, #fceebb 0%, #dca742 100%); color: #111; font-weight: 900; padding: 12px 24px; border-radius: 12px; font-size: 1.02rem; text-decoration: none; }
+        .pr-support-btn:focus-visible { outline: 2px solid #dca742; outline-offset: 2px; }
         .pr-hint { margin: 0; color: #cfcfcf; font-size: 1rem; line-height: 1.8; }
         .pr-note { margin: 14px 0 0; color: #b5b5b5; font-size: .9rem; line-height: 1.8; white-space: pre-line; }
 
