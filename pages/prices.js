@@ -243,13 +243,10 @@ export default function PricesPage() {
                   ) : (
                     <p className="pr-hint">هذه الباقة غير متاحة حالياً. تواصل معنا وسنجد لك الأنسب.</p>
                   )}
-                  {q.labels && (
-                    <p className="pr-picked">{q.labels.courses} · {q.labels.students} · {q.labels.hours}</p>
+                  {q.available && (
+                    <p className="pr-scope">السعر المعروض خاص بكورس واحد بنفس مواصفات عدد الطلاب والساعات المختارة.</p>
                   )}
                   {q.note && <p className="pr-note">{q.note}</p>}
-                  {q.contactUrl && (
-                    <a className="pr-cta" href={q.contactUrl} target="_blank" rel="noopener noreferrer">تواصل معنا للاشتراك</a>
-                  )}
                 </div>
               )}
             </div>
@@ -291,7 +288,7 @@ export default function PricesPage() {
         @keyframes pr-dd-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
         .pr-dd.up .pr-dd-list { animation-name: pr-dd-in-up; }
         @keyframes pr-dd-in-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .pr-dd-btn:focus-visible, .pr-submit:focus-visible, .pr-cta:focus-visible { outline: 2px solid #dca742; outline-offset: 2px; }
+        .pr-dd-btn:focus-visible, .pr-submit:focus-visible { outline: 2px solid #dca742; outline-offset: 2px; }
 
         .pr-submit { font-family: inherit; margin-top: 4px; background: linear-gradient(180deg, #fceebb 0%, #dca742 100%); color: #111; border: none; border-radius: 12px; padding: 14px 20px; font-size: 1.1rem; font-weight: 900; cursor: pointer; min-height: 50px; transition: opacity .2s, transform .1s; }
         .pr-submit:active:not(:disabled) { transform: scale(.98); }
@@ -302,10 +299,9 @@ export default function PricesPage() {
         .pr-result-label { color: #b5b5b5; font-weight: 700; font-size: .95rem; }
         .pr-price { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 10px; color: #dca742; font-size: 3.4rem; font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
         .pr-price small { font-size: 1rem; color: #b5b5b5; font-weight: 700; }
-        .pr-picked { margin: 8px 0 0; color: #cfcfcf; font-size: .95rem; line-height: 1.7; }
+        .pr-scope { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid rgba(220,167,66,.25); color: #e5e5e5; font-size: 1rem; font-weight: 700; line-height: 1.8; }
         .pr-hint { margin: 0; color: #cfcfcf; font-size: 1rem; line-height: 1.8; }
         .pr-note { margin: 14px 0 0; color: #b5b5b5; font-size: .9rem; line-height: 1.8; white-space: pre-line; }
-        .pr-cta { display: inline-block; margin-top: 16px; background: linear-gradient(180deg, #fceebb 0%, #dca742 100%); color: #111; font-weight: 900; padding: 13px 26px; border-radius: 12px; font-size: 1.05rem; text-decoration: none; }
 
         @media (max-width: 600px) {
           .pr-title { font-size: 1.8rem; }
