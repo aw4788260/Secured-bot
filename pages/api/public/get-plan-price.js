@@ -1,19 +1,15 @@
-// pages/api/public/get-plan-price.js
+// pages/api/public/get-pricing-plans.js
 // ============================================================
-// 💰 عام (بدون تسجيل دخول): سعر اختيار واحد لصفحة /prices
+// 💰 عام (بدون تسجيل دخول): خيارات القوائم المنسدلة لصفحة /prices
 // ============================================================
-// GET /api/public/get-plan-price?courses=5&studentTierId=s2&hoursId=h40
-// - يرجّع سعر الاختيار المحدد فقط (مش جدول الأسعار كله).
-// - courses: رقم صحيح (عدد الكورسات) — السيرفر هو اللي يحدد شريحته.
-// - studentTierId / hoursId: معرّفات الباقات اللي رجعت من /api/public/get-pricing-plans.
-// - لو الباقة غير متاحة: success=true و available=false (مفيش سعر).
-// - زر التواصل من support_whatsapp ولا يُرجَع إلا لو رابط http(s) سليم.
-// - مغطّى بسقف الـ IP الخاص بـ /api/public/ في rateLimitPolicies.js.
+// - بيرجّع القوائم فقط (أعداد الكورسات 1 2 3 ... / باقات الطلاب / باقات الساعات) — بدون أي أسعار.
+// - السعر نفسه بيتجاب لاختيار واحد فقط من /api/public/get-plan-price.
+// - الإعدادات تُقرأ من app_settings (مفتاح pricing_plans) ويُرجَع الافتراضي لو لم تُحفظ بعد.
+// - لو السوبر أدمن عطّل الصفحة نرجّع { enabled: false } فقط.
+// - مغطّى تلقائياً بسقف الـ IP الخاص بـ /api/public/ في rateLimitPolicies.js.
 // ============================================================
 import { getSettings } from '../../../lib/cache/appSettingsCache';
-import { PRICING_PLANS_KEY, PRICING_PLANS_LIMITS, normalizePricingPlans, lookupSelectionPrice } from '../../../lib/teachers/pricingPlans';
-
-const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
+import { PRICING_PLANS_KEY, normalizePricingPlans, buildPlanOptions } from '../../../lib/teachers/pricingPlans';
 
 function safeHttpUrl(raw) {
   if (typeof raw !== 'string') return '';
@@ -27,19 +23,8 @@ function safeHttpUrl(raw) {
   }
 }
 
-const one = (v) => (Array.isArray(v) ? v[0] : v);
-
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method Not Allowed' });
-
-  const coursesRaw = String(one(req.query.courses) ?? '').trim();
-  const studentTierId = String(one(req.query.studentTierId) ?? '').trim();
-  const hoursId = String(one(req.query.hoursId) ?? '').trim();
-
-  const courses = /^\d{1,7}$/.test(coursesRaw) ? Number(coursesRaw) : NaN;
-  if (!Number.isInteger(courses) || courses < 1 || courses > PRICING_PLANS_LIMITS.maxCount || !ID_RE.test(studentTierId) || !ID_RE.test(hoursId)) {
-    return res.status(400).json({ error: 'اختيار غير صالح' });
-  }
 
   try {
     const settings = await getSettings([PRICING_PLANS_KEY, 'support_whatsapp']);
@@ -49,21 +34,15 @@ export default async function handler(req, res) {
 
     if (!plans.enabled) return res.status(200).json({ success: true, enabled: false });
 
-    const result = lookupSelectionPrice(plans, courses, studentTierId, hoursId);
-    if (!result.found) return res.status(400).json({ error: 'اختيار غير صالح' });
-
+    // contactUrl: رابط الدعم الفني (support_whatsapp) — بيظهر للمدرس لو اختار "غير ذلك"، ولا يُرجَع إلا لو رابط http(s) سليم.
     return res.status(200).json({
       success: true,
       enabled: true,
-      available: result.price !== null,
-      price: result.price,
-      unitLabel: plans.unitLabel,
-      note: plans.note || '',
-      labels: result.labels,
+      options: buildPlanOptions(plans),
       contactUrl: safeHttpUrl(settings['support_whatsapp']),
     });
   } catch (err) {
-    console.error('Public Plan Price Error:', err);
-    return res.status(500).json({ error: 'فشل جلب السعر' });
+    console.error('Public Pricing Plans Error:', err);
+    return res.status(500).json({ error: 'فشل جلب خيارات الأسعار' });
   }
 }
