@@ -1,0 +1,46 @@
+// pages/api/public/get-pricing-plans.js
+// ============================================================
+// 💰 عام (بدون تسجيل دخول): باقات الأسعار لصفحة /prices
+// ============================================================
+// - الإعدادات تُقرأ من app_settings (مفتاح pricing_plans) ويُرجَع الافتراضي لو لم تُحفظ بعد.
+// - لو السوبر أدمن عطّل الصفحة نرجّع { enabled: false } فقط بدون أي أسعار.
+// - زر التواصل مأخوذ من support_whatsapp، ولا يُرجَع إلا لو كان رابط http(s) سليم.
+// - مغطّى تلقائياً بسقف الـ IP الخاص بـ /api/public/ في rateLimitPolicies.js.
+// ============================================================
+import { getSettings } from '../../../lib/cache/appSettingsCache';
+import { PRICING_PLANS_KEY, normalizePricingPlans } from '../../../lib/teachers/pricingPlans';
+
+function safeHttpUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  const s = raw.trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method Not Allowed' });
+
+  try {
+    const settings = await getSettings([PRICING_PLANS_KEY, 'support_whatsapp']);
+    const { value: plans } = normalizePricingPlans(settings[PRICING_PLANS_KEY], { strict: false });
+
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+
+    if (!plans.enabled) return res.status(200).json({ success: true, enabled: false });
+
+    return res.status(200).json({
+      success: true,
+      enabled: true,
+      plans,
+      contactUrl: safeHttpUrl(settings['support_whatsapp']),
+    });
+  } catch (err) {
+    console.error('Public Pricing Plans Error:', err);
+    return res.status(500).json({ error: 'فشل جلب الأسعار' });
+  }
+}
